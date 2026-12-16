@@ -1,6 +1,7 @@
 using Core.Infrastructure.Auth;
 using Core.Infrastructure.Mcp;
 using Core.Modules.Identity.Mcp;
+using Core.Modules.Templates.Mcp;
 using Core.Infrastructure.Messaging;
 using Core.Infrastructure.Persistence;
 using Core.Infrastructure.Storage;
@@ -24,7 +25,11 @@ builder.AddApiSecurity();
 builder.AddStorage();
 builder.ConfigureIntegrationHost();
 builder.AddOAuth();
-builder.Services.AddPlatformMcp().WithTools<IdentityTools>();
+builder.Services.AddPlatformMcp()
+    .WithTools<IdentityTools>()
+    .WithTools<TemplatesTools>()
+    .WithResources<TemplatesResources>()
+    .WithPrompts<TemplatesPrompts>();
 builder.AddModules(
     new AuditModule(),
     new TenantsModule(),
