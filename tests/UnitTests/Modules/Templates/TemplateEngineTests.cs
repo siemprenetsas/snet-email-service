@@ -82,6 +82,55 @@ public sealed class TemplateEngineTests
         analysis.PublishBlockers.Count.ShouldBe(3);
     }
 
+    // Ubicar cada diagnóstico recorre la fuente: con miles de ellos el análisis costaba segundos de CPU.
+    [Fact]
+    public void Analyze_CapsLocatedDiagnosticsAndSummarizesTheRest()
+    {
+        int count = TemplateEngine.MaxLocatedDiagnostics + 30;
+        string html = string.Concat(Enumerable.Range(0, count).Select(i => $"{{{{ v{i} }}}}<script>")) + "{{ unsubscribe_url }}";
+
+        TemplateAnalysis analysis = TemplateEngine.Analyze(Content(html));
+
+        foreach (string code in new[] { TemplateDiagnosticCodes.UnknownVariable, TemplateDiagnosticCodes.ForbiddenContent })
+        {
+            var found = analysis.Diagnostics.Where(d => d.Code == code).ToList();
+            found.Count.ShouldBe(TemplateEngine.MaxLocatedDiagnostics + 1);
+            found.Take(TemplateEngine.MaxLocatedDiagnostics).ShouldAllBe(d => d.Line == 1 && d.Column != null);
+            found[^1].Line.ShouldBeNull();
+            found[^1].Message.ShouldContain("30");
+        }
+
+        analysis.Variables.Length.ShouldBe(count + 1);
+        analysis.PublishBlockers.Count.ShouldBe(2 * (TemplateEngine.MaxLocatedDiagnostics + 1));
+    }
+
+    [Fact]
+    public void Analyze_DeepNestingIsASyntaxErrorWithoutTheSource()
+    {
+        string html = string.Concat(Enumerable.Repeat("{% if a %}", 300)) + "x" + string.Concat(Enumerable.Repeat("{% endif %}", 300));
+
+        TemplateAnalysis analysis = TemplateEngine.Analyze(Content(html));
+
+        analysis.Compiled.ShouldBeNull();
+        TemplateDiagnostic error = analysis.SyntaxErrors.Single();
+        error.Message.ShouldNotContain("{% if a %}");
+        error.Message.Length.ShouldBeLessThan(400);
+    }
+
+    [Fact]
+    public void Analyze_RejectsPartsWithTooManyTagsBeforeParsing()
+    {
+        string html = string.Concat(Enumerable.Repeat("{{ x }}", TemplateEngine.MaxTags + 1));
+
+        TemplateAnalysis analysis = TemplateEngine.Analyze(Content(html, subject: "{{ y }}"));
+
+        analysis.Compiled.ShouldBeNull();
+        TemplateDiagnostic error = analysis.SyntaxErrors.Single();
+        error.Part.ShouldBe(TemplatePart.Html);
+        error.Message.ShouldContain("5.000");
+        analysis.Variables.ShouldBe(["y"]);
+    }
+
     [Fact]
     public async Task Render_EncodesVariablesInHtmlButNotInTextOrSubject()
     {

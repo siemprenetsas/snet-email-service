@@ -26,6 +26,18 @@ internal sealed partial class TemplateEngine
     // Gmail recorta los mensajes de más de 102 KB.
     public const int ClippingThreshold = 100 * 1024;
 
+    // Diagnósticos con posición por tipo y parte. Ubicar cada uno recorre la fuente: sin tope, una plantilla de
+    // 512 KB con decenas de miles de variables o etiquetas script costaba segundos de CPU por petición
+    // (hallazgo de `security-audit` de F3). El resto se resume en un único diagnóstico.
+    public const int MaxLocatedDiagnostics = 20;
+
+    // Etiquetas Liquid ({{ y {%) por parte. El costo del parseo crece con ellas; una plantilla de correo real usa
+    // unos cientos.
+    public const int MaxTags = 5_000;
+
+    // Largo máximo de un mensaje de Fluid en un diagnóstico (algunos incluyen la fuente completa).
+    private const int MaxMessageLength = 300;
+
     private static readonly FluidParser Parser = new();
     private static readonly HtmlEncoder Html = HtmlEncoder.Create(UnicodeRanges.All);
 
@@ -82,7 +94,7 @@ internal sealed partial class TemplateEngine
         catch (Exception exception) when (exception is FluidException or InvalidOperationException)
         {
             // Límites del sandbox (pasos, salida, recursión, colecciones) o un error en tiempo de ejecución.
-            return TemplateErrors.RenderFailed(exception.Message);
+            return TemplateErrors.RenderFailed(Brief(exception.Message));
         }
     }
 
@@ -103,6 +115,13 @@ internal sealed partial class TemplateEngine
 
     private static IFluidTemplate? ParsePart(TemplatePart part, string source, List<TemplateDiagnostic> diagnostics, SortedSet<string> variables)
     {
+        if (source.AsSpan().Count("{{") + source.AsSpan().Count("{%") > MaxTags)
+        {
+            diagnostics.Add(new TemplateDiagnostic(DiagnosticSeverity.Error, part, TemplateDiagnosticCodes.Syntax,
+                string.Create(CultureInfo.GetCultureInfo("es-CO"), $"La plantilla supera las {MaxTags:N0} etiquetas Liquid.")));
+            return null;
+        }
+
         IFluidTemplate template;
         try
         {
@@ -111,20 +130,24 @@ internal sealed partial class TemplateEngine
         catch (ParseException exception)
         {
             diagnostics.Add(new TemplateDiagnostic(DiagnosticSeverity.Error, part, TemplateDiagnosticCodes.Syntax,
-                $"Error de sintaxis Liquid: {exception.Message}", exception.Position?.Line, exception.Position?.Column));
+                $"Error de sintaxis Liquid: {Brief(exception.Message)}", exception.Position?.Line, exception.Position?.Column));
             return null;
         }
 
         var (used, unsupported) = TemplateAnalyzer.Analyze(template);
-        foreach (string path in used)
+        variables.UnionWith(used);
+        string[] unknown = used.Where(path => !TemplateVariables.IsKnown(path)).ToArray();
+        foreach (string path in unknown.Take(MaxLocatedDiagnostics))
         {
-            variables.Add(path);
-            if (!TemplateVariables.IsKnown(path))
-            {
-                var (line, column) = Locate(source, path);
-                diagnostics.Add(new TemplateDiagnostic(DiagnosticSeverity.Warning, part, TemplateDiagnosticCodes.UnknownVariable,
-                    $"La variable «{path}» no existe. Usa {string.Join(", ", TemplateVariables.Documented)}.", line, column));
-            }
+            var (line, column) = Locate(source, path);
+            diagnostics.Add(new TemplateDiagnostic(DiagnosticSeverity.Warning, part, TemplateDiagnosticCodes.UnknownVariable,
+                $"La variable «{path}» no existe. Usa {string.Join(", ", TemplateVariables.Documented)}.", line, column));
+        }
+
+        if (unknown.Length > MaxLocatedDiagnostics)
+        {
+            diagnostics.Add(new TemplateDiagnostic(DiagnosticSeverity.Warning, part, TemplateDiagnosticCodes.UnknownVariable,
+                $"Hay {unknown.Length - MaxLocatedDiagnostics} variables desconocidas más."));
         }
 
         foreach (string tag in unsupported)
@@ -139,11 +162,21 @@ internal sealed partial class TemplateEngine
 
     private static void CheckContent(TemplateContent content, SortedSet<string> variables, List<TemplateDiagnostic> diagnostics)
     {
-        foreach (Match match in ForbiddenHtml().Matches(content.Html))
+        int forbidden = 0;
+        for (Match match = ForbiddenHtml().Match(content.Html); match.Success; match = match.NextMatch())
         {
-            var (line, column) = Position(content.Html, match.Index);
+            if (++forbidden <= MaxLocatedDiagnostics)
+            {
+                var (line, column) = Position(content.Html, match.Index);
+                diagnostics.Add(new TemplateDiagnostic(DiagnosticSeverity.Error, TemplatePart.Html, TemplateDiagnosticCodes.ForbiddenContent,
+                    "Los correos no pueden incluir scripts ni enlaces javascript:.", line, column));
+            }
+        }
+
+        if (forbidden > MaxLocatedDiagnostics)
+        {
             diagnostics.Add(new TemplateDiagnostic(DiagnosticSeverity.Error, TemplatePart.Html, TemplateDiagnosticCodes.ForbiddenContent,
-                "Los correos no pueden incluir scripts ni enlaces javascript:.", line, column));
+                $"Hay {forbidden - MaxLocatedDiagnostics} scripts o enlaces javascript: más."));
         }
 
         if (content.Html.Length > ClippingThreshold)
@@ -157,6 +190,14 @@ internal sealed partial class TemplateEngine
             diagnostics.Add(new TemplateDiagnostic(DiagnosticSeverity.Warning, TemplatePart.Html, TemplateDiagnosticCodes.MissingUnsubscribe,
                 "La plantilla no incluye {{ unsubscribe_url }}. Será obligatorio para usarla en campañas."));
         }
+    }
+
+    // Primera línea del mensaje, acotada: el error de recursión de Fluid agrega "Source:" con la plantilla entera.
+    private static string Brief(string message)
+    {
+        int end = message.AsSpan().IndexOfAny('\r', '\n');
+        string line = (end < 0 ? message : message[..end]).Trim();
+        return line.Length <= MaxMessageLength ? line : string.Concat(line.AsSpan(0, MaxMessageLength), "…");
     }
 
     // Primera aparición de un texto en la fuente (línea y columna desde 1), para señalarlo en el editor.
