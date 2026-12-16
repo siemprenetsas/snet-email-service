@@ -24,6 +24,8 @@ import { Route as AppPlatformTenantsRouteImport } from './routes/_app/platform/t
 import { Route as AppSettingsApiKeysRouteImport } from './routes/_app/settings/api-keys'
 import { Route as AppSettingsConnectionsRouteImport } from './routes/_app/settings/connections'
 import { Route as AppSettingsMembersRouteImport } from './routes/_app/settings/members'
+import { Route as AppTemplatesIndexRouteImport } from './routes/_app/templates/index'
+import { Route as AppTemplatesTemplateIdRouteImport } from './routes/_app/templates/$templateId'
 import { Route as AuthInvitationsAcceptRouteImport } from './routes/_auth/invitations/accept'
 
 const AppRoute = AppRouteImport.update({
@@ -99,6 +101,16 @@ const AppSettingsMembersRoute = AppSettingsMembersRouteImport.update({
   path: '/settings/members',
   getParentRoute: () => AppRoute,
 } as any)
+const AppTemplatesIndexRoute = AppTemplatesIndexRouteImport.update({
+  id: '/templates/',
+  path: '/templates/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTemplatesTemplateIdRoute = AppTemplatesTemplateIdRouteImport.update({
+  id: '/templates/$templateId',
+  path: '/templates/$templateId',
+  getParentRoute: () => AppRoute,
+} as any)
 const AuthInvitationsAcceptRoute = AuthInvitationsAcceptRouteImport.update({
   id: '/invitations/accept',
   path: '/invitations/accept',
@@ -119,7 +131,9 @@ export interface FileRoutesByFullPath {
   '/settings/api-keys': typeof AppSettingsApiKeysRoute
   '/settings/connections': typeof AppSettingsConnectionsRoute
   '/settings/members': typeof AppSettingsMembersRoute
+  '/templates/$templateId': typeof AppTemplatesTemplateIdRoute
   '/invitations/accept': typeof AuthInvitationsAcceptRoute
+  '/templates/': typeof AppTemplatesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
@@ -135,7 +149,9 @@ export interface FileRoutesByTo {
   '/settings/api-keys': typeof AppSettingsApiKeysRoute
   '/settings/connections': typeof AppSettingsConnectionsRoute
   '/settings/members': typeof AppSettingsMembersRoute
+  '/templates/$templateId': typeof AppTemplatesTemplateIdRoute
   '/invitations/accept': typeof AuthInvitationsAcceptRoute
+  '/templates': typeof AppTemplatesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -154,7 +170,9 @@ export interface FileRoutesById {
   '/_app/settings/api-keys': typeof AppSettingsApiKeysRoute
   '/_app/settings/connections': typeof AppSettingsConnectionsRoute
   '/_app/settings/members': typeof AppSettingsMembersRoute
+  '/_app/templates/$templateId': typeof AppTemplatesTemplateIdRoute
   '/_auth/invitations/accept': typeof AuthInvitationsAcceptRoute
+  '/_app/templates/': typeof AppTemplatesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -172,7 +190,9 @@ export interface FileRouteTypes {
     | '/settings/api-keys'
     | '/settings/connections'
     | '/settings/members'
+    | '/templates/$templateId'
     | '/invitations/accept'
+    | '/templates/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -188,7 +208,9 @@ export interface FileRouteTypes {
     | '/settings/api-keys'
     | '/settings/connections'
     | '/settings/members'
+    | '/templates/$templateId'
     | '/invitations/accept'
+    | '/templates'
   id:
     | '__root__'
     | '/_app'
@@ -206,7 +228,9 @@ export interface FileRouteTypes {
     | '/_app/settings/api-keys'
     | '/_app/settings/connections'
     | '/_app/settings/members'
+    | '/_app/templates/$templateId'
     | '/_auth/invitations/accept'
+    | '/_app/templates/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -321,6 +345,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsMembersRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/templates/': {
+      id: '/_app/templates/'
+      path: '/templates'
+      fullPath: '/templates/'
+      preLoaderRoute: typeof AppTemplatesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/templates/$templateId': {
+      id: '/_app/templates/$templateId'
+      path: '/templates/$templateId'
+      fullPath: '/templates/$templateId'
+      preLoaderRoute: typeof AppTemplatesTemplateIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_auth/invitations/accept': {
       id: '/_auth/invitations/accept'
       path: '/invitations/accept'
@@ -341,6 +379,8 @@ interface AppRouteChildren {
   AppSettingsApiKeysRoute: typeof AppSettingsApiKeysRoute
   AppSettingsConnectionsRoute: typeof AppSettingsConnectionsRoute
   AppSettingsMembersRoute: typeof AppSettingsMembersRoute
+  AppTemplatesTemplateIdRoute: typeof AppTemplatesTemplateIdRoute
+  AppTemplatesIndexRoute: typeof AppTemplatesIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -353,6 +393,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppSettingsApiKeysRoute: AppSettingsApiKeysRoute,
   AppSettingsConnectionsRoute: AppSettingsConnectionsRoute,
   AppSettingsMembersRoute: AppSettingsMembersRoute,
+  AppTemplatesTemplateIdRoute: AppTemplatesTemplateIdRoute,
+  AppTemplatesIndexRoute: AppTemplatesIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

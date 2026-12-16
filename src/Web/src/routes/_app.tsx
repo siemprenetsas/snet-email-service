@@ -1,4 +1,9 @@
-import { Outlet, createFileRoute, redirect } from '@tanstack/react-router'
+import {
+  Outlet,
+  createFileRoute,
+  redirect,
+  useMatches,
+} from '@tanstack/react-router'
 import { AppSidebar } from '@/components/app-sidebar'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { Separator } from '@/components/ui/separator'
@@ -12,6 +17,7 @@ import {
   UserMenu,
   sessionQueryOptions,
 } from '@/modules/identity'
+import { cn } from '@/lib/utils'
 
 // Layout de la app autenticada. Sin sesión lleva a /login (o a /setup en un despliegue nuevo); sin tenant
 // activo, a elegir uno. Devuelve `auth` al contexto para las guardas de permiso de las rutas hijas.
@@ -38,6 +44,10 @@ export const Route = createFileRoute('/_app')({
 })
 
 function AppLayout() {
+  const wide = useMatches({
+    select: (matches) => matches.some((match) => match.staticData.wide),
+  })
+
   return (
     <SidebarProvider>
       <AppSidebar />
@@ -51,7 +61,12 @@ function AppLayout() {
             <UserMenu />
           </div>
         </header>
-        <div className="mx-auto w-full max-w-5xl flex-1 p-4 md:p-8">
+        <div
+          className={cn(
+            'mx-auto w-full flex-1 p-4 md:p-8',
+            wide ? 'max-w-screen-2xl' : 'max-w-5xl',
+          )}
+        >
           <Outlet />
         </div>
       </SidebarInset>

@@ -18,7 +18,7 @@ export const Permissions = {
 export type Permission = (typeof Permissions)[keyof typeof Permissions]
 
 // Permisos que se pueden delegar a integraciones (API keys y agentes OAuth), con su scope. Coincide con
-// IntegrationPermissions del backend, que vuelve a validar cada concesión.
+// PermissionDelegation del backend, que vuelve a validar cada concesión.
 export const integrationPermissions: {
   permission: Permission
   label: string
