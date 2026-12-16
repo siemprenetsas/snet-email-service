@@ -22,10 +22,13 @@ import type {
   DiscardTemplateDraftResponse,
   GetTemplateResponse,
   GetTemplateVersionResponse,
+  PreviewTemplateSourceRequest,
   PublishTemplateRequest,
   PublishTemplateResponse,
+  RenderTemplatePreviewRequest,
   RestoreTemplateVersionRequest,
   RestoreTemplateVersionResponse,
+  TemplatePreview,
   UpdateTemplateRequest,
   UpdateTemplateResponse
 } from '../model';
@@ -37,12 +40,14 @@ import {
   getGetTemplateVersionResponseMock,
   getListTemplateVersionsResponseMock,
   getListTemplatesResponseMock,
+  getPreviewTemplateSourceResponseMock,
   getPublishTemplateResponseMock,
+  getRenderTemplatePreviewResponseMock,
   getRestoreTemplateVersionResponseMock,
   getUpdateTemplateResponseMock
 } from './templates.faker';
 
-export { getListTemplatesResponseMock, getCreateTemplateResponseMock, getGetTemplateResponseMock, getUpdateTemplateResponseMock, getPublishTemplateResponseMock, getDiscardTemplateDraftResponseMock, getListTemplateVersionsResponseMock, getGetTemplateVersionResponseMock, getRestoreTemplateVersionResponseMock } from './templates.faker';
+export { getListTemplatesResponseMock, getCreateTemplateResponseMock, getGetTemplateResponseMock, getUpdateTemplateResponseMock, getPublishTemplateResponseMock, getDiscardTemplateDraftResponseMock, getListTemplateVersionsResponseMock, getGetTemplateVersionResponseMock, getRestoreTemplateVersionResponseMock, getRenderTemplatePreviewResponseMock, getPreviewTemplateSourceResponseMock } from './templates.faker';
 
 
 export const getListTemplatesMockHandler = (overrideResponse?: CursorPageOfListTemplatesItem | ((info: Parameters<HttpResponseResolver>[0]) => Promise<CursorPageOfListTemplatesItem> | CursorPageOfListTemplatesItem), options?: RequestHandlerOptions) => {
@@ -172,6 +177,30 @@ export const getUnarchiveTemplateMockHandler = (overrideResponse?: void | ((info
       })
   }, options)
 }
+
+export const getRenderTemplatePreviewMockHandler = (overrideResponse?: TemplatePreview | ((info: Parameters<HttpResponseResolver<{ id: string }, RenderTemplatePreviewRequest>>[0]) => Promise<TemplatePreview> | TemplatePreview), options?: RequestHandlerOptions) => {
+  return http.post<{ id: string }, RenderTemplatePreviewRequest>('*/api/v1/templates/:id/preview', async (info: Parameters<HttpResponseResolver<{ id: string }, RenderTemplatePreviewRequest>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getRenderTemplatePreviewResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getPreviewTemplateSourceMockHandler = (overrideResponse?: TemplatePreview | ((info: Parameters<HttpResponseResolver<PathParams, PreviewTemplateSourceRequest>>[0]) => Promise<TemplatePreview> | TemplatePreview), options?: RequestHandlerOptions) => {
+  return http.post<PathParams, PreviewTemplateSourceRequest>('*/api/v1/templates/preview', async (info: Parameters<HttpResponseResolver<PathParams, PreviewTemplateSourceRequest>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getPreviewTemplateSourceResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
 export const getTemplatesMock = () => [
   getListTemplatesMockHandler(),
   getCreateTemplateMockHandler(),
@@ -183,5 +212,7 @@ export const getTemplatesMock = () => [
   getGetTemplateVersionMockHandler(),
   getRestoreTemplateVersionMockHandler(),
   getArchiveTemplateMockHandler(),
-  getUnarchiveTemplateMockHandler()
+  getUnarchiveTemplateMockHandler(),
+  getRenderTemplatePreviewMockHandler(),
+  getPreviewTemplateSourceMockHandler()
 ]

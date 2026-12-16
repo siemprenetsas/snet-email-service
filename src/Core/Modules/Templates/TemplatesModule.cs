@@ -16,6 +16,7 @@ internal sealed class TemplatesModule : IModule
     {
         services.AddSingleton<TemplateEngine>();
         services.AddScoped<CompiledTemplateCache>();
+        services.AddScoped<TemplatePreviewRenderer>();
         services.AddScoped<ITemplatesApi, TemplatesApi>();
 
         services.AddScoped<ListTemplates.Handler>();
@@ -29,6 +30,8 @@ internal sealed class TemplatesModule : IModule
         services.AddScoped<RestoreTemplateVersion.Handler>();
         services.AddScoped<ArchiveTemplate.Handler>();
         services.AddScoped<UnarchiveTemplate.Handler>();
+        services.AddScoped<RenderTemplatePreview.Handler>();
+        services.AddScoped<PreviewTemplateSource.Handler>();
     }
 
     public void MapEndpoints(IEndpointRouteBuilder app)
@@ -45,5 +48,7 @@ internal sealed class TemplatesModule : IModule
         RestoreTemplateVersion.Map(group);
         ArchiveTemplate.Map(group);
         UnarchiveTemplate.Map(group);
+        RenderTemplatePreview.Map(group);
+        PreviewTemplateSource.Map(group);
     }
 }

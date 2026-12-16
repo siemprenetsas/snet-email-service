@@ -28,11 +28,23 @@ internal sealed class IntegrationLimits(RequestDelegate next)
         var endpoint = context.GetEndpoint();
         bool mcp = request.Path.StartsWithSegments("/mcp");
         bool api = PublicIntegration.IsIntegrationRequest(context);
-        bool login = endpoint?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName == RateLimitPolicies.Auth;
+        string? policyName = endpoint?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName;
         string ip = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
-        if (login && !await AllowAsync(connection, context, "auth:" + ip, auth.Value.PermitLimit, auth.Value.WindowSeconds))
+        if (policyName == RateLimitPolicies.Auth &&
+            !await AllowAsync(connection, context, "auth:" + ip, auth.Value.PermitLimit, auth.Value.WindowSeconds))
         {
             return;
+        }
+
+        if (policyName == RateLimitPolicies.TemplatePreview)
+        {
+            string user = context.User.FindFirstValue(AppClaimTypes.CredentialId)
+                ?? context.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? ip;
+            if (!await AllowAsync(connection, context, $"preview:{context.User.FindFirstValue(AppClaimTypes.TenantId)}:{user}",
+                config.GetValue<int?>("RateLimiting:TemplatePreview:PermitLimit") ?? 120, 60))
+            {
+                return;
+            }
         }
 
         if (api || mcp)

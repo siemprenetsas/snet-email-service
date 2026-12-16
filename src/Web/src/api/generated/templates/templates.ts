@@ -39,10 +39,13 @@ import type {
   HttpValidationProblemDetails,
   ListTemplateVersionsParams,
   ListTemplatesParams,
+  PreviewTemplateSourceRequest,
   PublishTemplateRequest,
   PublishTemplateResponse,
+  RenderTemplatePreviewRequest,
   RestoreTemplateVersionRequest,
   RestoreTemplateVersionResponse,
+  TemplatePreview,
   UpdateTemplateRequest,
   UpdateTemplateResponse
 } from '../model';
@@ -1263,4 +1266,147 @@ export const useUnarchiveTemplate = <TError = unknown,
         TContext
       > => {
       return useMutation(getUnarchiveTemplateMutationOptions(options), queryClient);
+    }
+    export const getRenderTemplatePreviewUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/templates/${id}/preview`
+}
+
+/**
+ * @summary Renderiza la vista previa de una versión guardada
+ */
+export const renderTemplatePreview = async (id: string,
+    renderTemplatePreviewRequest: RenderTemplatePreviewRequest, options?: Parameters<typeof customFetch>[1]): Promise<TemplatePreview> => {
+
+  return customFetch<TemplatePreview>(getRenderTemplatePreviewUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(renderTemplatePreviewRequest)
+  }
+);}
+
+
+
+
+
+export const getRenderTemplatePreviewMutationKey = () => ['renderTemplatePreview'] as const;
+
+export const getRenderTemplatePreviewMutationOptions = <TError = HttpValidationProblemDetails,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof renderTemplatePreview>>, TError,RenderTemplatePreviewMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof renderTemplatePreview>>, TError,RenderTemplatePreviewMutationVariables, TContext> => {
+
+const mutationKey = getRenderTemplatePreviewMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof renderTemplatePreview>>, RenderTemplatePreviewMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  renderTemplatePreview(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RenderTemplatePreviewMutationResult = NonNullable<Awaited<ReturnType<typeof renderTemplatePreview>>>
+    export type RenderTemplatePreviewMutationBody = RenderTemplatePreviewRequest
+    export type RenderTemplatePreviewMutationError = HttpValidationProblemDetails
+    export type RenderTemplatePreviewMutationVariables = {id: string;data: RenderTemplatePreviewRequest}
+
+    /** @summary Renderiza la vista previa de una versión guardada */
+export const useRenderTemplatePreview = <TError = HttpValidationProblemDetails,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof renderTemplatePreview>>, TError,RenderTemplatePreviewMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof renderTemplatePreview>>,
+        TError,
+        RenderTemplatePreviewMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRenderTemplatePreviewMutationOptions(options), queryClient);
+    }
+    export const getPreviewTemplateSourceUrl = () => {
+
+
+
+
+  return `/api/v1/templates/preview`
+}
+
+/**
+ * @summary Renderiza contenido sin guardar y devuelve sus diagnósticos
+ */
+export const previewTemplateSource = async (previewTemplateSourceRequest: PreviewTemplateSourceRequest, options?: Parameters<typeof customFetch>[1]): Promise<TemplatePreview> => {
+
+  return customFetch<TemplatePreview>(getPreviewTemplateSourceUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(previewTemplateSourceRequest)
+  }
+);}
+
+
+
+
+
+export const getPreviewTemplateSourceMutationKey = () => ['previewTemplateSource'] as const;
+
+export const getPreviewTemplateSourceMutationOptions = <TError = HttpValidationProblemDetails,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewTemplateSource>>, TError,PreviewTemplateSourceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof previewTemplateSource>>, TError,PreviewTemplateSourceMutationVariables, TContext> => {
+
+const mutationKey = getPreviewTemplateSourceMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof previewTemplateSource>>, PreviewTemplateSourceMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  previewTemplateSource(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PreviewTemplateSourceMutationResult = NonNullable<Awaited<ReturnType<typeof previewTemplateSource>>>
+    export type PreviewTemplateSourceMutationBody = PreviewTemplateSourceRequest
+    export type PreviewTemplateSourceMutationError = HttpValidationProblemDetails
+    export type PreviewTemplateSourceMutationVariables = {data: PreviewTemplateSourceRequest}
+
+    /** @summary Renderiza contenido sin guardar y devuelve sus diagnósticos */
+export const usePreviewTemplateSource = <TError = HttpValidationProblemDetails,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewTemplateSource>>, TError,PreviewTemplateSourceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof previewTemplateSource>>,
+        TError,
+        PreviewTemplateSourceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPreviewTemplateSourceMutationOptions(options), queryClient);
     }

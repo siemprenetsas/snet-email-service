@@ -257,3 +257,53 @@ export const UnarchiveTemplateParams = zod.object({
 
 export const UnarchiveTemplateResponse = zod.void()
 
+/**
+ * @summary Renderiza la vista previa de una versión guardada
+ */
+export const RenderTemplatePreviewParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const RenderTemplatePreviewBody = zod.object({
+  "versionId": zod.uuid().nullable(),
+  "sampleData": zod.string().nullable()
+})
+
+export const RenderTemplatePreviewResponse = zod.object({
+  "subject": zod.string().nullable(),
+  "html": zod.string().nullable(),
+  "text": zod.string().nullable(),
+  "diagnostics": zod.array(zod.object({
+  "severity": zod.enum(['Error', 'Warning']),
+  "part": zod.enum(['Subject', 'Html', 'Text', 'SampleData']),
+  "code": zod.string(),
+  "message": zod.string(),
+  "line": zod.int().nullish(),
+  "column": zod.int().nullish()
+}))
+})
+
+/**
+ * @summary Renderiza contenido sin guardar y devuelve sus diagnósticos
+ */
+export const PreviewTemplateSourceBody = zod.object({
+  "subject": zod.string(),
+  "html": zod.string(),
+  "text": zod.string().nullable(),
+  "sampleData": zod.string().nullable()
+})
+
+export const PreviewTemplateSourceResponse = zod.object({
+  "subject": zod.string().nullable(),
+  "html": zod.string().nullable(),
+  "text": zod.string().nullable(),
+  "diagnostics": zod.array(zod.object({
+  "severity": zod.enum(['Error', 'Warning']),
+  "part": zod.enum(['Subject', 'Html', 'Text', 'SampleData']),
+  "code": zod.string(),
+  "message": zod.string(),
+  "line": zod.int().nullish(),
+  "column": zod.int().nullish()
+}))
+})
+

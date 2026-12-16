@@ -1413,6 +1413,99 @@
           }
         }
       }
+    },
+    "/api/v1/templates/{id}/preview": {
+      "post": {
+        "tags": [
+          "Templates"
+        ],
+        "summary": "Renderiza la vista previa de una versión guardada",
+        "operationId": "RenderTemplatePreview",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenderTemplatePreviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplatePreview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/templates/preview": {
+      "post": {
+        "tags": [
+          "Templates"
+        ],
+        "summary": "Renderiza contenido sin guardar y devuelve sus diagnósticos",
+        "operationId": "PreviewTemplateSource",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewTemplateSourceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplatePreview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2422,6 +2515,35 @@
           }
         }
       },
+      "PreviewTemplateSourceRequest": {
+        "required": [
+          "subject",
+          "html",
+          "text",
+          "sampleData"
+        ],
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string"
+          },
+          "html": {
+            "type": "string"
+          },
+          "text": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sampleData": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "PublishTemplateRequest": {
         "required": [
           "revision"
@@ -2458,6 +2580,28 @@
           "number": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "RenderTemplatePreviewRequest": {
+        "required": [
+          "versionId",
+          "sampleData"
+        ],
+        "type": "object",
+        "properties": {
+          "versionId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "sampleData": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -2744,6 +2888,41 @@
           "Text",
           "SampleData"
         ]
+      },
+      "TemplatePreview": {
+        "required": [
+          "subject",
+          "html",
+          "text",
+          "diagnostics"
+        ],
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "html": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "text": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "diagnostics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TemplateDiagnostic"
+            }
+          }
+        }
       },
       "UpdateTemplateRequest": {
         "required": [
