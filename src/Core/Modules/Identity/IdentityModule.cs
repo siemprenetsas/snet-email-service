@@ -39,6 +39,7 @@ internal sealed class IdentityModule(bool api = false) : IModule
         services.AddScoped<GetIntegrationIdentity.Handler>();
 
         services.AddScoped<PlatformQueries>();
+        services.AddScoped<Contracts.IIdentityApi, IdentityApi>();
         services.AddScoped<SessionSelection>();
         services.AddScoped<SessionClaims>();
         services.AddScoped<SessionSignIn>();
@@ -141,8 +142,8 @@ internal sealed class IdentityModule(bool api = false) : IModule
                     return OAuthAuthentication.SchemeName;
                 }
 
-                if (context.GetEndpoint()?.Metadata.GetMetadata<PublicIntegration>() is not null ||
-                    context.Request.Path.StartsWithSegments("/mcp"))
+                // Endpoints públicos: API key si llega una credencial Bearer; si no, la cookie de la SPA.
+                if (PublicIntegration.IsIntegrationRequest(context) || context.Request.Path.StartsWithSegments("/mcp"))
                 {
                     return ApiKeyAuthentication.SchemeName;
                 }

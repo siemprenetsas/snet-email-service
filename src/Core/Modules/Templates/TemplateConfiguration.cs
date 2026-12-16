@@ -25,7 +25,7 @@ internal sealed class TemplateVersionConfiguration : IEntityTypeConfiguration<Te
         builder.HasKey(v => v.Id);
         builder.Property(v => v.Subject).HasMaxLength(TemplateContent.SubjectMaxLength).IsRequired();
         builder.Property(v => v.Html).IsRequired();
-        builder.Property(v => v.SampleData).HasColumnType("jsonb");
+        // Texto y no jsonb: se devuelve tal como la persona lo escribió (jsonb reordena las claves y el formato).
         builder.HasOne<Template>().WithMany().HasForeignKey(v => v.TemplateId).OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(v => new { v.TenantId, v.TemplateId, v.Number }).IsUnique();
 

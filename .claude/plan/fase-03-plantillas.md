@@ -80,7 +80,7 @@ Cada bloque compila y deja sus tests en verde. Los commits van por bloque en `de
 - Tests: `LocalFileStorage` (subir, leer, borrar, clave fuera de la raíz rechazada) y contrato de `S3FileStorage` con un `HttpMessageHandler` falso. El contrato verifica bucket, clave y cabeceras, y que no se envíe `x-amz-acl`.
 
 ### B2 · Permisos delegables a integraciones (`Modules/Identity`)
-- `IntegrationPermissions`: mapa permiso → scope (`identity.integration.read` y `templates.read` → `mcp:read`; `templates.write` → `mcp:write`).
+- `PermissionDelegation`: mapa permiso → scope (`identity.integration.read` y `templates.read` → `mcp:read`; `templates.write` → `mcp:write`).
 - `CreateApiKey`: el validador acepta permisos delegables, no solo `IntegrationRead`.
 - OAuth: `OAuthEndpoints` calcula los permisos de la conexión como permisos del rol ∩ scopes. `OAuthAuthentication` emite los claims de los permisos cuyo scope esté en el token y en la conexión. La autorización exige al menos un permiso delegable.
 - SPA: el diálogo de API key permite elegir varios permisos (solo los que tiene quien la crea). El consentimiento muestra qué permite cada scope.
@@ -200,7 +200,7 @@ Cada bloque compila y deja sus tests en verde. Los commits van por bloque en `de
 |---|---|
 | `src/Core/Infrastructure/Storage/**` | Nuevos: `IFileStorage`, `S3FileStorage`, `LocalFileStorage`, Options y extensiones |
 | `src/Core/Modules/Templates/**` | Nuevo módulo: entidades, casos de uso, motor, `Mcp/` y `Contracts/` |
-| `src/Core/Modules/Identity/{RolePermissions,CreateApiKey,OAuthEndpoints,OAuthAccess}.cs` + `IntegrationPermissions.cs` | Permisos de plantillas y delegación por scope |
+| `src/Core/Modules/Identity/{RolePermissions,CreateApiKey,OAuthEndpoints,OAuthAccess}.cs` + `PermissionDelegation.cs` | Permisos de plantillas y delegación por scope |
 | `src/Core/Infrastructure/Http/SecurityHeadersMiddleware.cs` | `img-src` |
 | `src/Api/Program.cs`, `src/AppHost/AppHost.cs`, `src/Web/vite.config.ts` | Composición, almacenamiento, `/media` y tools, resources y prompts |
 | `src/Core/Infrastructure/Persistence/Migrations/*_AddTemplates.cs` | Migración generada |

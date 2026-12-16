@@ -50,21 +50,21 @@ public sealed class RolePermissionsTests
     {
         string[] admin = [.. RolePermissions.For(TenantRole.Admin)];
 
-        IntegrationPermissions.Grant([IntegrationScopes.Read], admin)
+        PermissionDelegation.Grant([IntegrationScopes.Read], admin)
             .ShouldBe([IdentityPermissions.IntegrationRead, TemplatesPermissions.Read], ignoreOrder: true);
-        IntegrationPermissions.Grant([IntegrationScopes.Read, IntegrationScopes.Write], admin)
+        PermissionDelegation.Grant([IntegrationScopes.Read, IntegrationScopes.Write], admin)
             .ShouldBe([IdentityPermissions.IntegrationRead, TemplatesPermissions.Read, TemplatesPermissions.Write], ignoreOrder: true);
-        IntegrationPermissions.Grant([IntegrationScopes.Write], RolePermissions.For(TenantRole.Viewer)).ShouldBeEmpty();
-        IntegrationPermissions.Grant([IntegrationScopes.Send], admin).ShouldBeEmpty();
+        PermissionDelegation.Grant([IntegrationScopes.Write], RolePermissions.For(TenantRole.Viewer)).ShouldBeEmpty();
+        PermissionDelegation.Grant([IntegrationScopes.Send], admin).ShouldBeEmpty();
     }
 
     [Fact]
     public void Integrations_NeverReceiveAdministrationPermissions()
     {
-        IntegrationPermissions.IsDelegable(IdentityPermissions.ApiKeysManage).ShouldBeFalse();
-        IntegrationPermissions.IsDelegable(IdentityPermissions.MembersManage).ShouldBeFalse();
-        IntegrationPermissions.IsDelegable(IdentityPermissions.ConnectionsManage).ShouldBeFalse();
-        IntegrationPermissions.Delegable.ShouldBe(
+        PermissionDelegation.IsDelegable(IdentityPermissions.ApiKeysManage).ShouldBeFalse();
+        PermissionDelegation.IsDelegable(IdentityPermissions.MembersManage).ShouldBeFalse();
+        PermissionDelegation.IsDelegable(IdentityPermissions.ConnectionsManage).ShouldBeFalse();
+        PermissionDelegation.Delegable.ShouldBe(
             [IdentityPermissions.IntegrationRead, TemplatesPermissions.Read, TemplatesPermissions.Write], ignoreOrder: true);
     }
 }

@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Core.Modules.Templates;
 
 public enum TemplatePart
@@ -22,6 +24,7 @@ public sealed record TemplateDiagnostic(
     DiagnosticSeverity Severity, TemplatePart Part, string Code, string Message, int? Line = null, int? Column = null)
 {
     // Los errores que bloquean guardar: la plantilla no se puede parsear.
+    [JsonIgnore]
     public bool IsSyntax => Code == TemplateDiagnosticCodes.Syntax;
 }
 

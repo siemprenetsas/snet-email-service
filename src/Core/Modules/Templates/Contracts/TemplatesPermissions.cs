@@ -1,6 +1,6 @@
 namespace Core.Modules.Templates.Contracts;
 
-// Permisos del módulo Templates. Ambos se pueden delegar a integraciones (ver IntegrationPermissions).
+// Permisos del módulo Templates. Ambos se pueden delegar a integraciones (ver PermissionDelegation).
 public static class TemplatesPermissions
 {
     // Listar, consultar y previsualizar plantillas, versiones e imágenes.

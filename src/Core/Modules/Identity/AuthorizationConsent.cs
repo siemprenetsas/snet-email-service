@@ -52,7 +52,7 @@ public static class AuthorizationConsent
             }
 
             var permissions = http.HttpContext!.User.FindAll(AppClaimTypes.Permission).Select(c => c.Value);
-            return new Response(pending.ClientId, pending.Name, pending.Scopes, IntegrationPermissions.Grant(pending.Scopes, permissions));
+            return new Response(pending.ClientId, pending.Name, pending.Scopes, PermissionDelegation.Grant(pending.Scopes, permissions));
         }
 
         public async Task<Result<Continuation>> DecideAsync(Request request, CancellationToken ct)

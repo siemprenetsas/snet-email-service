@@ -6,7 +6,7 @@ namespace Core.Modules.Identity;
 
 // Permisos que se pueden delegar a integraciones (API keys y conexiones OAuth) y el scope que exige cada uno.
 // Agregar un permiso de un módulo a las integraciones implica declararlo aquí (y en el catálogo MCP del dominio).
-internal static class IntegrationPermissions
+internal static class PermissionDelegation
 {
     private static readonly Dictionary<string, string> Scopes = new(StringComparer.Ordinal)
     {

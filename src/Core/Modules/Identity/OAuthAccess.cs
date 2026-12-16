@@ -70,7 +70,7 @@ internal sealed class OAuthAuthentication(IOptionsMonitor<AuthenticationSchemeOp
         identity.AddClaim(new Claim(AppClaimTypes.OAuthClient, grant.ClientId));
         foreach (string permission in grant.Permissions)
         {
-            if (IntegrationPermissions.ScopeOf(permission) is { } scope && grant.Scopes.Contains(scope) && principal.HasScope(scope))
+            if (PermissionDelegation.ScopeOf(permission) is { } scope && grant.Scopes.Contains(scope) && principal.HasScope(scope))
             {
                 identity.AddClaim(new Claim(AppClaimTypes.Permission, permission));
             }

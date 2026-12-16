@@ -17,11 +17,33 @@ internal sealed class TemplatesModule : IModule
         services.AddSingleton<TemplateEngine>();
         services.AddScoped<CompiledTemplateCache>();
         services.AddScoped<ITemplatesApi, TemplatesApi>();
+
+        services.AddScoped<ListTemplates.Handler>();
+        services.AddScoped<CreateTemplate.Handler>();
+        services.AddScoped<GetTemplate.Handler>();
+        services.AddScoped<UpdateTemplate.Handler>();
+        services.AddScoped<PublishTemplate.Handler>();
+        services.AddScoped<DiscardTemplateDraft.Handler>();
+        services.AddScoped<ListTemplateVersions.Handler>();
+        services.AddScoped<GetTemplateVersion.Handler>();
+        services.AddScoped<RestoreTemplateVersion.Handler>();
+        services.AddScoped<ArchiveTemplate.Handler>();
+        services.AddScoped<UnarchiveTemplate.Handler>();
     }
 
     public void MapEndpoints(IEndpointRouteBuilder app)
     {
         RouteGroupBuilder group = app.MapGroup("/api/v1/templates").WithTags("Templates");
-        _ = group;
+        ListTemplates.Map(group);
+        CreateTemplate.Map(group);
+        GetTemplate.Map(group);
+        UpdateTemplate.Map(group);
+        PublishTemplate.Map(group);
+        DiscardTemplateDraft.Map(group);
+        ListTemplateVersions.Map(group);
+        GetTemplateVersion.Map(group);
+        RestoreTemplateVersion.Map(group);
+        ArchiveTemplate.Map(group);
+        UnarchiveTemplate.Map(group);
     }
 }

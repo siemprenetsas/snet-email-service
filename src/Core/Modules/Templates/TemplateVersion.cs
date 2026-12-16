@@ -74,10 +74,11 @@ internal sealed class TemplateVersion : AuditableEntity, ITenantOwned
 
     private void Apply(TemplateContent content, string[] variables)
     {
-        Subject = content.Subject.Trim();
-        Html = content.Html;
-        Text = string.IsNullOrWhiteSpace(content.Text) ? null : content.Text;
-        SampleData = string.IsNullOrWhiteSpace(content.SampleData) ? null : content.SampleData;
+        TemplateContent normalized = content.Normalize();
+        Subject = normalized.Subject;
+        Html = normalized.Html;
+        Text = normalized.Text;
+        SampleData = normalized.SampleData;
         Variables = variables;
     }
 }

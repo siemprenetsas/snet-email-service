@@ -90,12 +90,17 @@ public sealed class IntegrationInfrastructureTests(ApiFactory factory) : Integra
         }, Factory.Services.GetRequiredService<IDataProtectionProvider>(), Factory.Services.GetRequiredService<IConfiguration>());
         await using var scope = Factory.Services.CreateAsyncScope();
         var redis = Factory.Services.GetRequiredService<IConnectionMultiplexer>();
-        async Task<int> InvokeAsync(string body)
+        async Task<int> InvokeAsync(string body, bool integration = true)
         {
             var ctx = Context();
             ctx.RequestServices = scope.ServiceProvider;
             ctx.SetEndpoint(new Endpoint(null, new EndpointMetadataCollection(new PublicIntegration(true)), "test"));
-            ctx.Request.Headers["Idempotency-Key"] = "operation-1";
+            if (integration)
+            {
+                ctx.Request.Headers.Authorization = "Bearer clave";
+                ctx.Request.Headers["Idempotency-Key"] = "operation-1";
+            }
+
             using var stream = new MemoryStream(Encoding.UTF8.GetBytes(body));
             using var output = new MemoryStream();
             ctx.Request.Body = stream;
@@ -111,6 +116,10 @@ public sealed class IntegrationInfrastructureTests(ApiFactory factory) : Integra
         (await InvokeAsync("a")).ShouldBe(200);
         (await InvokeAsync("b")).ShouldBe(409);
         calls.ShouldBe(1);
+
+        // La SPA (cookie) usa la misma ruta sin Idempotency-Key: el middleware no interviene.
+        (await InvokeAsync("b", integration: false)).ShouldBe(200);
+        calls.ShouldBe(2);
     }
 
     private static DefaultHttpContext Context() => new()

@@ -7,4 +7,11 @@ internal sealed record TemplateContent(string Subject, string Html, string? Text
     public const int HtmlMaxLength = 512 * 1024;
     public const int TextMaxLength = 256 * 1024;
     public const int SampleDataMaxLength = 32 * 1024;
+
+    // Forma en que se guarda: asunto sin espacios en los extremos y partes opcionales vacías como null.
+    public TemplateContent Normalize() => new(
+        Subject.Trim(),
+        Html,
+        string.IsNullOrWhiteSpace(Text) ? null : Text,
+        string.IsNullOrWhiteSpace(SampleData) ? null : SampleData);
 }

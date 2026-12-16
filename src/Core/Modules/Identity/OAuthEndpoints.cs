@@ -62,7 +62,7 @@ internal static class OAuthEndpoints
         }
 
         var membership = await db.Set<Membership>().SingleOrDefaultAsync(m => m.UserId == decision.User, ct);
-        string[] permissions = membership is null ? [] : IntegrationPermissions.Grant(request.GetScopes(), RolePermissions.For(membership.Role));
+        string[] permissions = membership is null ? [] : PermissionDelegation.Grant(request.GetScopes(), RolePermissions.For(membership.Role));
         if (membership is null || permissions.Length == 0)
         {
             return Results.Forbid(authenticationSchemes: Schemes);

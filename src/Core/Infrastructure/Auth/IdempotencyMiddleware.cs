@@ -21,7 +21,7 @@ internal sealed class IdempotencyMiddleware(RequestDelegate next, IDataProtectio
 
     public async Task InvokeAsync(HttpContext context, IConnectionMultiplexer redis)
     {
-        if (context.GetEndpoint()?.Metadata.GetMetadata<PublicIntegration>()?.RequiresIdempotency != true)
+        if (PublicIntegration.Of(context)?.RequiresIdempotency != true || !PublicIntegration.IsIntegrationRequest(context))
         {
             await next(context);
             return;

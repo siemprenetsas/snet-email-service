@@ -22,7 +22,7 @@ internal sealed class UsageMiddleware(RequestDelegate next)
     public async Task InvokeAsync(HttpContext context, ITenantContext tenant, TimeProvider clock, IServiceScopeFactory scopes)
     {
         var endpoint = context.GetEndpoint();
-        if (endpoint?.Metadata.GetMetadata<PublicIntegration>() is null && !context.Request.Path.StartsWithSegments("/mcp"))
+        if (!PublicIntegration.IsIntegrationRequest(context) && !context.Request.Path.StartsWithSegments("/mcp"))
         {
             await next(context);
             return;

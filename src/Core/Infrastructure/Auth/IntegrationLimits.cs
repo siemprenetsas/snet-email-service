@@ -27,7 +27,7 @@ internal sealed class IntegrationLimits(RequestDelegate next)
         var request = context.Request;
         var endpoint = context.GetEndpoint();
         bool mcp = request.Path.StartsWithSegments("/mcp");
-        bool api = endpoint?.Metadata.GetMetadata<PublicIntegration>() is not null;
+        bool api = PublicIntegration.IsIntegrationRequest(context);
         bool login = endpoint?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName == RateLimitPolicies.Auth;
         string ip = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
         if (login && !await AllowAsync(connection, context, "auth:" + ip, auth.Value.PermitLimit, auth.Value.WindowSeconds))
