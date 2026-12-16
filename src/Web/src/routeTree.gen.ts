@@ -10,13 +10,25 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppForbiddenRouteImport } from './routes/_app/forbidden'
-import { Route as AppSamplesNotesIndexRouteImport } from './routes/_app/samples/notes/index'
-import { Route as AppSamplesNotesNewRouteImport } from './routes/_app/samples/notes/new'
+import { Route as AppSelectTenantRouteImport } from './routes/_app/select-tenant'
+import { Route as AuthForgotPasswordRouteImport } from './routes/_auth/forgot-password'
+import { Route as AuthLoginRouteImport } from './routes/_auth/login'
+import { Route as AuthResetPasswordRouteImport } from './routes/_auth/reset-password'
+import { Route as AuthSetupRouteImport } from './routes/_auth/setup'
+import { Route as AppAccountPasswordRouteImport } from './routes/_app/account/password'
+import { Route as AppPlatformTenantsRouteImport } from './routes/_app/platform/tenants'
+import { Route as AppSettingsMembersRouteImport } from './routes/_app/settings/members'
+import { Route as AuthInvitationsAcceptRouteImport } from './routes/_auth/invitations/accept'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/_auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -29,53 +41,141 @@ const AppForbiddenRoute = AppForbiddenRouteImport.update({
   path: '/forbidden',
   getParentRoute: () => AppRoute,
 } as any)
-const AppSamplesNotesIndexRoute = AppSamplesNotesIndexRouteImport.update({
-  id: '/samples/notes/',
-  path: '/samples/notes/',
+const AppSelectTenantRoute = AppSelectTenantRouteImport.update({
+  id: '/select-tenant',
+  path: '/select-tenant',
   getParentRoute: () => AppRoute,
 } as any)
-const AppSamplesNotesNewRoute = AppSamplesNotesNewRouteImport.update({
-  id: '/samples/notes/new',
-  path: '/samples/notes/new',
+const AuthForgotPasswordRoute = AuthForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthLoginRoute = AuthLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthResetPasswordRoute = AuthResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthSetupRoute = AuthSetupRouteImport.update({
+  id: '/setup',
+  path: '/setup',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AppAccountPasswordRoute = AppAccountPasswordRouteImport.update({
+  id: '/account/password',
+  path: '/account/password',
   getParentRoute: () => AppRoute,
+} as any)
+const AppPlatformTenantsRoute = AppPlatformTenantsRouteImport.update({
+  id: '/platform/tenants',
+  path: '/platform/tenants',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsMembersRoute = AppSettingsMembersRouteImport.update({
+  id: '/settings/members',
+  path: '/settings/members',
+  getParentRoute: () => AppRoute,
+} as any)
+const AuthInvitationsAcceptRoute = AuthInvitationsAcceptRouteImport.update({
+  id: '/invitations/accept',
+  path: '/invitations/accept',
+  getParentRoute: () => AuthRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/forbidden': typeof AppForbiddenRoute
-  '/samples/notes/new': typeof AppSamplesNotesNewRoute
-  '/samples/notes/': typeof AppSamplesNotesIndexRoute
+  '/select-tenant': typeof AppSelectTenantRoute
+  '/forgot-password': typeof AuthForgotPasswordRoute
+  '/login': typeof AuthLoginRoute
+  '/reset-password': typeof AuthResetPasswordRoute
+  '/setup': typeof AuthSetupRoute
+  '/account/password': typeof AppAccountPasswordRoute
+  '/platform/tenants': typeof AppPlatformTenantsRoute
+  '/settings/members': typeof AppSettingsMembersRoute
+  '/invitations/accept': typeof AuthInvitationsAcceptRoute
 }
 export interface FileRoutesByTo {
-  '/forbidden': typeof AppForbiddenRoute
   '/': typeof AppIndexRoute
-  '/samples/notes/new': typeof AppSamplesNotesNewRoute
-  '/samples/notes': typeof AppSamplesNotesIndexRoute
+  '/forbidden': typeof AppForbiddenRoute
+  '/select-tenant': typeof AppSelectTenantRoute
+  '/forgot-password': typeof AuthForgotPasswordRoute
+  '/login': typeof AuthLoginRoute
+  '/reset-password': typeof AuthResetPasswordRoute
+  '/setup': typeof AuthSetupRoute
+  '/account/password': typeof AppAccountPasswordRoute
+  '/platform/tenants': typeof AppPlatformTenantsRoute
+  '/settings/members': typeof AppSettingsMembersRoute
+  '/invitations/accept': typeof AuthInvitationsAcceptRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
+  '/_auth': typeof AuthRouteWithChildren
   '/_app/forbidden': typeof AppForbiddenRoute
+  '/_app/select-tenant': typeof AppSelectTenantRoute
+  '/_auth/forgot-password': typeof AuthForgotPasswordRoute
+  '/_auth/login': typeof AuthLoginRoute
+  '/_auth/reset-password': typeof AuthResetPasswordRoute
+  '/_auth/setup': typeof AuthSetupRoute
   '/_app/': typeof AppIndexRoute
-  '/_app/samples/notes/new': typeof AppSamplesNotesNewRoute
-  '/_app/samples/notes/': typeof AppSamplesNotesIndexRoute
+  '/_app/account/password': typeof AppAccountPasswordRoute
+  '/_app/platform/tenants': typeof AppPlatformTenantsRoute
+  '/_app/settings/members': typeof AppSettingsMembersRoute
+  '/_auth/invitations/accept': typeof AuthInvitationsAcceptRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/forbidden' | '/samples/notes/new' | '/samples/notes/'
+  fullPaths:
+    | '/'
+    | '/forbidden'
+    | '/select-tenant'
+    | '/forgot-password'
+    | '/login'
+    | '/reset-password'
+    | '/setup'
+    | '/account/password'
+    | '/platform/tenants'
+    | '/settings/members'
+    | '/invitations/accept'
   fileRoutesByTo: FileRoutesByTo
-  to: '/forbidden' | '/' | '/samples/notes/new' | '/samples/notes'
+  to:
+    | '/'
+    | '/forbidden'
+    | '/select-tenant'
+    | '/forgot-password'
+    | '/login'
+    | '/reset-password'
+    | '/setup'
+    | '/account/password'
+    | '/platform/tenants'
+    | '/settings/members'
+    | '/invitations/accept'
   id:
     | '__root__'
     | '/_app'
+    | '/_auth'
     | '/_app/forbidden'
+    | '/_app/select-tenant'
+    | '/_auth/forgot-password'
+    | '/_auth/login'
+    | '/_auth/reset-password'
+    | '/_auth/setup'
     | '/_app/'
-    | '/_app/samples/notes/new'
-    | '/_app/samples/notes/'
+    | '/_app/account/password'
+    | '/_app/platform/tenants'
+    | '/_app/settings/members'
+    | '/_auth/invitations/accept'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  AuthRoute: typeof AuthRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -85,6 +185,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_auth': {
+      id: '/_auth'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/': {
@@ -101,41 +208,113 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppForbiddenRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/samples/notes/': {
-      id: '/_app/samples/notes/'
-      path: '/samples/notes'
-      fullPath: '/samples/notes/'
-      preLoaderRoute: typeof AppSamplesNotesIndexRouteImport
+    '/_app/select-tenant': {
+      id: '/_app/select-tenant'
+      path: '/select-tenant'
+      fullPath: '/select-tenant'
+      preLoaderRoute: typeof AppSelectTenantRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/samples/notes/new': {
-      id: '/_app/samples/notes/new'
-      path: '/samples/notes/new'
-      fullPath: '/samples/notes/new'
-      preLoaderRoute: typeof AppSamplesNotesNewRouteImport
+    '/_auth/forgot-password': {
+      id: '/_auth/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof AuthForgotPasswordRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/login': {
+      id: '/_auth/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof AuthLoginRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/reset-password': {
+      id: '/_auth/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof AuthResetPasswordRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/setup': {
+      id: '/_auth/setup'
+      path: '/setup'
+      fullPath: '/setup'
+      preLoaderRoute: typeof AuthSetupRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_app/account/password': {
+      id: '/_app/account/password'
+      path: '/account/password'
+      fullPath: '/account/password'
+      preLoaderRoute: typeof AppAccountPasswordRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/_app/platform/tenants': {
+      id: '/_app/platform/tenants'
+      path: '/platform/tenants'
+      fullPath: '/platform/tenants'
+      preLoaderRoute: typeof AppPlatformTenantsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings/members': {
+      id: '/_app/settings/members'
+      path: '/settings/members'
+      fullPath: '/settings/members'
+      preLoaderRoute: typeof AppSettingsMembersRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_auth/invitations/accept': {
+      id: '/_auth/invitations/accept'
+      path: '/invitations/accept'
+      fullPath: '/invitations/accept'
+      preLoaderRoute: typeof AuthInvitationsAcceptRouteImport
+      parentRoute: typeof AuthRoute
     }
   }
 }
 
 interface AppRouteChildren {
   AppForbiddenRoute: typeof AppForbiddenRoute
+  AppSelectTenantRoute: typeof AppSelectTenantRoute
   AppIndexRoute: typeof AppIndexRoute
-  AppSamplesNotesNewRoute: typeof AppSamplesNotesNewRoute
-  AppSamplesNotesIndexRoute: typeof AppSamplesNotesIndexRoute
+  AppAccountPasswordRoute: typeof AppAccountPasswordRoute
+  AppPlatformTenantsRoute: typeof AppPlatformTenantsRoute
+  AppSettingsMembersRoute: typeof AppSettingsMembersRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppForbiddenRoute: AppForbiddenRoute,
+  AppSelectTenantRoute: AppSelectTenantRoute,
   AppIndexRoute: AppIndexRoute,
-  AppSamplesNotesNewRoute: AppSamplesNotesNewRoute,
-  AppSamplesNotesIndexRoute: AppSamplesNotesIndexRoute,
+  AppAccountPasswordRoute: AppAccountPasswordRoute,
+  AppPlatformTenantsRoute: AppPlatformTenantsRoute,
+  AppSettingsMembersRoute: AppSettingsMembersRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
+interface AuthRouteChildren {
+  AuthForgotPasswordRoute: typeof AuthForgotPasswordRoute
+  AuthLoginRoute: typeof AuthLoginRoute
+  AuthResetPasswordRoute: typeof AuthResetPasswordRoute
+  AuthSetupRoute: typeof AuthSetupRoute
+  AuthInvitationsAcceptRoute: typeof AuthInvitationsAcceptRoute
+}
+
+const AuthRouteChildren: AuthRouteChildren = {
+  AuthForgotPasswordRoute: AuthForgotPasswordRoute,
+  AuthLoginRoute: AuthLoginRoute,
+  AuthResetPasswordRoute: AuthResetPasswordRoute,
+  AuthSetupRoute: AuthSetupRoute,
+  AuthInvitationsAcceptRoute: AuthInvitationsAcceptRoute,
+}
+
+const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  AuthRoute: AuthRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,5 +1,4 @@
 import { Link, useMatchRoute } from '@tanstack/react-router'
-import { Mail } from 'lucide-react'
 import {
   Sidebar,
   SidebarContent,
@@ -11,30 +10,27 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from '@/components/ui/sidebar'
+import { hasPermission } from '@/lib/permissions'
+import { TenantSwitcher, useSession } from '@/modules/identity'
 import { navItems } from './navigation'
 
 export function AppSidebar() {
   const matchRoute = useMatchRoute()
+  const session = useSession()
+  const items = navItems.filter(
+    (item) => !item.permission || hasPermission(session, item.permission),
+  )
 
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild>
-              <Link to="/">
-                <Mail aria-hidden />
-                <span className="font-semibold">Email</span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
+        <TenantSwitcher />
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
-              {navItems.map((item) => (
+              {items.map((item) => (
                 <SidebarMenuItem key={item.to}>
                   <SidebarMenuButton
                     asChild

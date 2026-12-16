@@ -129,6 +129,10 @@ jobs:
 
       - name: Desplegar en Docker Compose
         run: aspire deploy --environment ci --non-interactive
+        env:
+          # Todas las pruebas salen de la misma IP: el límite de intentos de autenticación (20/min por defecto)
+          # se sube solo en este despliegue efímero.
+          Parameters__auth-rate-limit: '1000'
 
       - name: Esperar a la Api
         run: |
@@ -137,6 +141,11 @@ jobs:
             sleep 2
           done
           echo "La Api no respondió en /health" && exit 1
+
+      - name: Verificar el límite de intentos de la Api
+        run: |
+          api=$(docker ps --filter name=api --format '{{.Names}}' | head -1)
+          docker inspect "$api" --format '{{range .Config.Env}}{{println .}}{{end}}' | grep 'RateLimiting__Auth__PermitLimit=1000'
 
       - name: Playwright
         working-directory: src/Web

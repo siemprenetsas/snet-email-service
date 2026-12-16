@@ -1,1 +1,2 @@
-export * from './samples/samples.zod';
+export * from './identity/identity.zod';
+export * from './tenants/tenants.zod';
