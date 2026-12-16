@@ -42,4 +42,24 @@ internal static class TemplateErrors
 
     public static readonly Error VersionNotPublished =
         Error.Conflict("templates.version.not_published", "Solo se pueden restaurar versiones publicadas.");
+
+    public static Error RenderFailed(string detail) =>
+        Error.Validation("templates.render.failed", $"No se pudo renderizar la plantilla: {detail}");
+
+    // Contenido que no se puede guardar (sintaxis) o publicar (variables desconocidas, contenido prohibido).
+    public static Error Invalid(IEnumerable<TemplateDiagnostic> diagnostics) =>
+        Error.Validation("templates.template.invalid", string.Join(" ", diagnostics.Take(5).Select(Describe)));
+
+    public static string Describe(TemplateDiagnostic diagnostic)
+    {
+        string part = diagnostic.Part switch
+        {
+            TemplatePart.Subject => "Asunto",
+            TemplatePart.Html => "HTML",
+            TemplatePart.Text => "Texto",
+            _ => "Datos de ejemplo",
+        };
+        string position = diagnostic.Line is { } line ? $", línea {line}, columna {diagnostic.Column}" : string.Empty;
+        return $"{part}{position}: {diagnostic.Message}";
+    }
 }

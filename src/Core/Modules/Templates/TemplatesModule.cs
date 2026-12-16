@@ -1,3 +1,4 @@
+using Core.Modules.Templates.Contracts;
 using Core.Shared;
 
 using Microsoft.AspNetCore.Builder;
@@ -13,6 +14,9 @@ internal sealed class TemplatesModule : IModule
 {
     public void AddServices(IServiceCollection services, IConfiguration configuration)
     {
+        services.AddSingleton<TemplateEngine>();
+        services.AddScoped<CompiledTemplateCache>();
+        services.AddScoped<ITemplatesApi, TemplatesApi>();
     }
 
     public void MapEndpoints(IEndpointRouteBuilder app)
