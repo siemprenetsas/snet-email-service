@@ -9,6 +9,10 @@ description: Tests de integración con WebApplicationFactory, PostgreSQL en Test
 - Todo endpoint nuevo o modificado.
 - Aislamiento entre tenants, permisos, auditoría, handlers de mensajes y tools MCP.
 
+## Pruebas de integraciones
+
+`ApiFactory` usa PostgreSQL y Redis de Testcontainers. Mantén aislados los contadores y tickets entre pruebas. Usa `McpClient` con transporte Streamable HTTP y registra las herramientas de prueba solo en la fábrica derivada, como en `McpHarnessTests`.
+
 ## Reglas
 1. Proyecto `tests/IntegrationTests`. Una fixture compartida (`[assembly: AssemblyFixture]` de xUnit v3) levanta **un** contenedor PostgreSQL (Testcontainers, misma versión mayor que producción) y aplica migraciones.
 2. `WebApplicationFactory<Program>` sustituye la cadena de conexión por la del contenedor y los servicios externos por fakes (proveedores de terceros, `IFileStorage` local, `TimeProvider` fake).

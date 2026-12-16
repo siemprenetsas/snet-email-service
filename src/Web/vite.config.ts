@@ -25,6 +25,11 @@ export default defineConfig({
         changeOrigin: true,
         secure: false,
       },
+      '^/(connect|mcp|\\.well-known|public/openapi)(/|$)': {
+        target: process.env.API_HTTPS || process.env.API_HTTP,
+        changeOrigin: true,
+        secure: false,
+      },
       // SignalR (skill `realtime`).
       '/hubs': {
         target: process.env.API_HTTPS || process.env.API_HTTP,

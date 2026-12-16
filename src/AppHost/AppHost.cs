@@ -70,7 +70,8 @@ var migrations = builder.AddDotnetProject("migrations", "../MigrationService/Mig
     .PublishAsDockerComposeService((_, service) =>
         service.DependsOn["postgres"] = new ServiceDependency { Condition = "service_healthy" });
 
-var api = builder.AddDotnetProject("api", "../Api/Api.csproj")
+var api = builder.AddDotnetProject("api", "../Api/Api.csproj", options => options.LaunchProfileName = "https")
+    .WithEndpoint("https", endpoint => endpoint.Port = 7450)
     .WithReference(appDb)
     .WithReference(redis)
     .WithEnvironment("App__PublicBaseUrl", publicBaseUrl)
@@ -82,7 +83,15 @@ var api = builder.AddDotnetProject("api", "../Api/Api.csproj")
     .PublishAsDockerComposeService((_, service) =>
     {
         // Puerto fijo en el host para el despliegue local (configurable con API_HOST_PORT).
-        service.Ports = ["${API_HOST_PORT:-8180}:${API_PORT}"];
+        service.Ports = ["${API_HOST_PORT:-8180}:${API_PORT}", "127.0.0.1:8443:8443"];
+        service.Environment["ASPNETCORE_FORWARDEDHEADERS_ENABLED"] = "false";
+        service.Environment["ForwardedHeaders__KnownNetworks"] = "${FORWARDED_HEADERS_KNOWN_NETWORKS:-}";
+        service.Environment["OAuth__Issuer"] = "${OAUTH_ISSUER:-https://localhost:8443}";
+        service.Environment["OAuth__LocalCompose"] = "${OAUTH_LOCAL_COMPOSE:-true}";
+        service.Environment["OAuth__SigningCertificate"] = "${OAUTH_SIGNING_CERTIFICATE:-}";
+        service.Environment["OAuth__EncryptionCertificate"] = "${OAUTH_ENCRYPTION_CERTIFICATE:-}";
+        service.Environment["OAuth__SigningPassword"] = "${OAUTH_SIGNING_PASSWORD:-}";
+        service.Environment["OAuth__EncryptionPassword"] = "${OAUTH_ENCRYPTION_PASSWORD:-}";
         service.Restart = "unless-stopped";
     });
 

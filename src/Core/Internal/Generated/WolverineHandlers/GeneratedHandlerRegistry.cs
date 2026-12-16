@@ -9,7 +9,7 @@ namespace Internal.Generated.WolverineHandlers
     {
         public override System.Type[] HandlerTypes()
         {
-            return new System.Type[] { typeof(Core.Infrastructure.Email.SendSystemEmailHandler), typeof(Core.Modules.Audit.AuditMaintenanceHandler), typeof(Core.Modules.Identity.TenantCreatedHandler) };
+            return new System.Type[] { typeof(Core.Infrastructure.Email.SendSystemEmailHandler), typeof(Core.Modules.Audit.AuditMaintenanceHandler), typeof(Core.Modules.Audit.RecordApiRequestHandler), typeof(Core.Modules.Identity.TenantCreatedHandler), typeof(Core.Modules.Tenants.ExpireMcpTasksHandler) };
         }
 
         public override System.Type[] MessageTypes()
@@ -19,7 +19,7 @@ namespace Internal.Generated.WolverineHandlers
 
         public override System.Type[] RootedTypes()
         {
-            return new System.Type[] { typeof(Core.Infrastructure.Email.SendSystemEmailHandler), typeof(Core.Modules.Audit.AuditMaintenanceHandler), typeof(Core.Modules.Identity.TenantCreatedHandler), typeof(Core.Infrastructure.Email.SendSystemEmail), typeof(Core.Infrastructure.Messaging.DailyMaintenance), typeof(Core.Modules.Tenants.Contracts.TenantCreated) };
+            return new System.Type[] { typeof(Core.Infrastructure.Email.SendSystemEmailHandler), typeof(Core.Modules.Audit.AuditMaintenanceHandler), typeof(Core.Modules.Audit.RecordApiRequestHandler), typeof(Core.Modules.Identity.TenantCreatedHandler), typeof(Core.Modules.Tenants.ExpireMcpTasksHandler), typeof(Core.Infrastructure.Auth.RecordApiRequest[]), typeof(Core.Infrastructure.Email.SendSystemEmail), typeof(Core.Infrastructure.Messaging.DailyMaintenance), typeof(Core.Modules.Tenants.Contracts.TenantCreated) };
         }
     }
 
@@ -33,12 +33,17 @@ namespace Internal.Generated.WolverineHandlers
     {
         [global::System.Runtime.CompilerServices.ModuleInitializer]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.GeneratedHandlerRegistry))]
-        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.DailyMaintenanceHandler1676526910))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.AuditMaintenanceHandlerHandler2073738205))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.ExpireMcpTasksHandlerHandler1590653476))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.RecordApiRequestArrayHandler850314436))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.SendSystemEmailHandler211945969))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.TenantCreatedHandler449258066))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Core.Infrastructure.Email.SendSystemEmailHandler))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Core.Modules.Audit.AuditMaintenanceHandler))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Core.Modules.Audit.RecordApiRequestHandler))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Core.Modules.Identity.TenantCreatedHandler))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Core.Modules.Tenants.ExpireMcpTasksHandler))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Core.Infrastructure.Auth.RecordApiRequest[]))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Core.Infrastructure.Email.SendSystemEmail))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Core.Infrastructure.Messaging.DailyMaintenance))]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Core.Modules.Tenants.Contracts.TenantCreated))]

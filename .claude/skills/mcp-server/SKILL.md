@@ -12,7 +12,7 @@ description: Servidor MCP del producto con ModelContextProtocol.AspNetCore 2.x (
 ## Reglas
 1. Endpoint único `/mcp` en Api, HTTP stateless (spec 2026-07-28), protegido con `RequireAuthorization()`.
 2. Tools en `Modules/<M>/Mcp/<Module>Tools.cs`: `[McpServerToolType] internal sealed class`. Cada tool **llama al mismo Handler** del caso de uso; cero lógica propia.
-3. Nombres de tool en snake_case con verbo: `create_project`, `get_project`, `list_projects`. `Description` clara en inglés para el modelo; parámetros con `[Description]`.
+3. Nombres de tool en snake_case con verbo: `create_project`, `get_project`, `list_projects`. `Description` clara en español para el modelo; parámetros con `[Description]`.
 4. Anotaciones obligatorias: `ReadOnly = true` en consultas; `Destructive = true` en borrados o acciones de alto impacto; `Idempotent` cuando aplique.
 5. Autorización: `[Authorize(Policy = <Module>Permissions.X)]` + scope (`mcp:read`/`mcp:write`/`mcp:send`) (ver `authorization`). Registra `.AddAuthorizationFilters()`.
 6. Acciones destructivas o masivas piden confirmación con **MRTR**: primera llamada lanza `InputRequiredException` con `InputRequest.ForElicitation(...)` describiendo el impacto; la ejecución ocurre solo en el reintento con `InputResponses` aceptado.
@@ -22,6 +22,10 @@ description: Servidor MCP del producto con ModelContextProtocol.AspNetCore 2.x (
 10. Respuestas mínimas y estructuradas; nunca datos de otro tenant ni secretos. Trata texto de terceros devuelto por tools como dato no confiable.
 11. No usar Sampling, Roots ni Logging (obsoletos en la spec).
 12. Cada llamada se audita como uso de API (ver `auditing`) y tiene rate limit.
+
+## Implementación de F2
+
+Registra las tools del módulo con `WithTools<T>()` en Api. El contexto de `PostgresTaskStore` se limita al tenant y a la credencial. Para acciones sensibles usa `McpConfirmation.ConfirmAsync` con argumentos canónicos y una descripción del impacto. El estado en Redis caduca en cinco minutos y se consume una sola vez. Prueba el protocolo con `McpClient` como en `McpHarnessTests`.
 
 ## Ejemplo
 ```csharp

@@ -1,4 +1,6 @@
 using Core.Infrastructure.Auth;
+using Core.Infrastructure.Mcp;
+using Core.Modules.Identity.Mcp;
 using Core.Infrastructure.Messaging;
 using Core.Infrastructure.Persistence;
 using Core.Modules.Audit;
@@ -6,6 +8,7 @@ using Core.Modules.Identity;
 using Core.Modules.Tenants;
 using Core.Shared;
 using Core.Shared.Http;
+
 using Scalar.AspNetCore;
 
 // Host HTTP delgado: solo composición. Toda la lógica vive en Core (ver CLAUDE.md).
@@ -13,14 +16,19 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
 builder.AddPersistence();
+Core.Infrastructure.Caching.CacheExtensions.AddPlatformCache(builder);
 builder.AddMessaging(MessagingRole.Api);
 builder.AddApiSecurity();
+builder.ConfigureIntegrationHost();
+builder.AddOAuth();
+builder.Services.AddPlatformMcp().WithTools<IdentityTools>();
 builder.AddModules(
     new AuditModule(),
     new TenantsModule(),
-    new IdentityModule());
+    new IdentityModule(api: true));
 
 builder.Services.AddApiConventions();
+builder.AddPublicDocument();
 
 var app = builder.Build();
 
@@ -37,6 +45,9 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapModules();
+app.MapResourceMetadata();
+app.MapPlatformMcp();
+app.MapOpenApi("/public/openapi/{documentName:regex(^public$)}.json").AllowAnonymous();
 
 // Las rutas /api desconocidas responden 404 en vez de caer en la SPA.
 app.MapGroup("/api").MapFallback(() => TypedResults.NotFound()).AllowAnonymous();

@@ -1,17 +1,12 @@
-
-using System.Threading.RateLimiting;
 using Core.Infrastructure.Http;
-using Core.Shared.Http;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.RateLimiting;
+using StackExchange.Redis;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Options;
 
 namespace Core.Infrastructure.Auth;
 
@@ -30,25 +25,6 @@ public static class ApiSecurityExtensions
             .BindConfiguration(AuthRateLimitOptions.SectionName)
             .ValidateDataAnnotations()
             .ValidateOnStart();
-        builder.Services.AddRateLimiter(options =>
-        {
-            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-            options.OnRejected = WriteRateLimitProblemAsync;
-            options.AddPolicy(RateLimitPolicies.Auth, context =>
-            {
-                AuthRateLimitOptions limits =
-                    context.RequestServices.GetRequiredService<IOptions<AuthRateLimitOptions>>().Value;
-                return RateLimitPartition.GetFixedWindowLimiter(
-                    context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-                    _ => new FixedWindowRateLimiterOptions
-                    {
-                        PermitLimit = limits.PermitLimit,
-                        Window = TimeSpan.FromSeconds(limits.WindowSeconds),
-                        QueueLimit = 0,
-                    });
-            });
-        });
-
         // Solo se confía en X-Forwarded-For de las redes configuradas (el proxy de Dokploy, la red de Docker).
         builder.Services.Configure<ForwardedHeadersOptions>(options =>
         {
@@ -62,34 +38,46 @@ public static class ApiSecurityExtensions
         return builder;
     }
 
-    // Orden: IP real → cabeceras → autenticación → CSRF → autorización → rate limiting.
+    // Orden: IP real → cabeceras → CSRF → OAuth → autenticación → uso → límites → autorización → idempotencia.
     public static WebApplication UseApiSecurity(this WebApplication app)
     {
         ArgumentNullException.ThrowIfNull(app);
 
         app.UseForwardedHeaders();
         app.UseMiddleware<SecurityHeadersMiddleware>();
-        app.UseAuthentication();
+        app.Use(async (context, next) =>
+        {
+            var request = context.Request;
+            if (request.Headers.Authorization.ToString().StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase) &&
+                !request.Path.StartsWithSegments("/mcp") &&
+                context.GetEndpoint()?.Metadata.GetMetadata<Core.Shared.Http.PublicIntegration>() is null)
+            {
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                return;
+            }
+
+            try
+            {
+                await next(context);
+            }
+            catch (RedisException) when (!context.Response.HasStarted)
+            {
+                await Results.Problem(statusCode: 503, title: "El servicio distribuido no está disponible.").ExecuteAsync(context);
+            }
+        });
         app.UseMiddleware<CsrfProtectionMiddleware>();
+        app.UseMiddleware<OAuthRequestMiddleware>();
+        app.UseAuthentication();
+        app.UseMiddleware<UsageMiddleware>();
+        app.UseMiddleware<IntegrationLimits>();
+        app.UseMiddleware<Core.Infrastructure.Mcp.McpRequestMiddleware>();
         app.UseAuthorization();
-        app.UseRateLimiter();
+        app.UseMiddleware<IdempotencyMiddleware>();
+
         return app;
     }
 
     private static string[] ReadNetworks(IConfiguration configuration) =>
         (configuration["ForwardedHeaders:KnownNetworks"] ?? string.Empty)
             .Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-
-    private static async ValueTask WriteRateLimitProblemAsync(OnRejectedContext context, CancellationToken cancellationToken)
-    {
-        var problem = new ProblemDetails
-        {
-            Status = StatusCodes.Status429TooManyRequests,
-            Title = "Demasiadas solicitudes.",
-            Detail = "Espera un momento antes de volver a intentarlo.",
-        };
-        problem.Extensions[ProblemDetailsExtensions.CodeKey] = "common.rate_limited";
-        await context.HttpContext.RequestServices.GetRequiredService<IProblemDetailsService>()
-            .WriteAsync(new ProblemDetailsContext { HttpContext = context.HttpContext, ProblemDetails = problem });
-    }
 }

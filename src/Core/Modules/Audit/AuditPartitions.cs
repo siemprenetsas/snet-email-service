@@ -1,10 +1,12 @@
 using System.Globalization;
+
 using Core.Infrastructure.Persistence;
+
 using Microsoft.EntityFrameworkCore;
 
 namespace Core.Modules.Audit;
 
-// Particiones mensuales de `audit_entries` (ver skill `migrations`). Idempotente: crea la del mes actual y las
+// Particiones mensuales de `audit_entries` y `api_request_log` (ver skill `migrations`). Idempotente: crea la del mes actual y las
 // de los próximos meses si faltan. Las filas fuera de rango caen en la partición DEFAULT de respaldo; la
 // retención (DROP de particiones viejas) llega en F8.
 internal static class AuditPartitions
@@ -20,14 +22,17 @@ internal static class AuditPartitions
             DateTimeOffset to = from.AddMonths(1);
 
             // Nombres y límites salen de fechas calculadas aquí, nunca de datos externos.
-            string sql = string.Create(
-                CultureInfo.InvariantCulture,
-                $"""
-                 CREATE TABLE IF NOT EXISTS {AuditEntryConfiguration.TableName}_y{from:yyyy}m{from:MM}
-                 PARTITION OF {AuditEntryConfiguration.TableName}
-                 FOR VALUES FROM ('{from:yyyy-MM-dd}T00:00:00Z') TO ('{to:yyyy-MM-dd}T00:00:00Z');
-                 """);
-            await db.Database.ExecuteSqlRawAsync(sql, cancellationToken);
+            foreach (string table in new[] { AuditEntryConfiguration.TableName, "api_request_log" })
+            {
+                string sql = string.Create(
+                    CultureInfo.InvariantCulture,
+                    $"""
+                    CREATE TABLE IF NOT EXISTS {table}_y{from:yyyy}m{from:MM}
+                    PARTITION OF {table}
+                    FOR VALUES FROM ('{from:yyyy-MM-dd}T00:00:00Z') TO ('{to:yyyy-MM-dd}T00:00:00Z');
+                    """);
+                await db.Database.ExecuteSqlRawAsync(sql, cancellationToken);
+            }
         }
     }
 }

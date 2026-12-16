@@ -1,16 +1,23 @@
 using Core.Infrastructure.Email;
 using Core.Infrastructure.Messaging;
 using Core.Infrastructure.Persistence;
+
 using JasperFx.Resources;
+
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Time.Testing;
+
 using Npgsql;
+
 using Respawn;
+
 using Testcontainers.PostgreSql;
+using Testcontainers.Redis;
+
 using Wolverine;
 using Wolverine.Postgresql;
 
@@ -23,6 +30,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:18.6")
         .WithDatabase(PersistenceExtensions.DatabaseName)
         .Build();
+
+    private readonly RedisContainer _redis = new RedisBuilder("redis:8.10").Build();
 
     private Respawner? _respawner;
 
@@ -37,7 +46,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         // la reenvíe (TestServer simula el esquema).
         ClientOptions.BaseAddress = new Uri("https://localhost");
 
-        await _postgres.StartAsync();
+        await Task.WhenAll(_postgres.StartAsync(), _redis.StartAsync());
+        Environment.SetEnvironmentVariable("ConnectionStrings__redis", _redis.GetConnectionString());
 
         // La Api lee la cadena al construirse (Program.cs), antes de que apliquen los overrides del factory.
         Environment.SetEnvironmentVariable($"ConnectionStrings__{PersistenceExtensions.DatabaseName}", ConnectionString);
@@ -80,6 +90,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         await using var connection = new NpgsqlConnection(ConnectionString);
         await connection.OpenAsync();
         await _respawner!.ResetAsync(connection);
+        await _redis.ExecAsync(["redis-cli", "FLUSHDB"]);
         Emails.Clear();
     }
 
@@ -96,6 +107,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public override async ValueTask DisposeAsync()
     {
         await base.DisposeAsync();
+        await _redis.DisposeAsync();
         await _postgres.DisposeAsync();
     }
 

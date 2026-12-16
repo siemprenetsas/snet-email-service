@@ -1,4 +1,5 @@
 using Core.Infrastructure.Persistence;
+
 using Microsoft.EntityFrameworkCore;
 
 namespace Core.Modules.Identity;
@@ -21,6 +22,11 @@ internal sealed class PlatformQueries(AppDbContext db)
             .IgnoreQueryFilters([AppDbContext.TenantFilter])
             .AsNoTracking()
             .FirstOrDefaultAsync(m => m.UserId == userId && m.TenantId == tenantId, cancellationToken);
+
+    // El prefijo identifica una clave antes de que exista un tenant autenticado.
+    public Task<ApiKey?> KeyByPrefixAsync(string prefix, CancellationToken cancellationToken) =>
+        db.Set<ApiKey>().IgnoreQueryFilters([AppDbContext.TenantFilter]).AsNoTracking()
+            .SingleOrDefaultAsync(k => k.Prefix == prefix, cancellationToken);
 
     // Invitación por el hash de su token (aceptar invitación, sin sesión o desde otro tenant).
     public Task<Invitation?> InvitationByTokenAsync(string token, CancellationToken cancellationToken)

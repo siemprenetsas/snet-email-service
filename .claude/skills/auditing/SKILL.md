@@ -10,6 +10,10 @@ description: Los cuatro tipos de auditoría (cambios de entidades, eventos de se
 - Flujos de autenticación, permisos, API keys o suplantación.
 - Endpoints de API pública o tools MCP.
 
+## Uso de integraciones
+
+`UsageMiddleware` publica `RecordApiRequest` mediante un outbox independiente. `RecordApiRequestHandler` procesa lotes en el Worker e inserta por identificador y fecha en `api_request_log`. Registra la operación MCP en `HttpContext.Items["mcp.operation"]`. Omite argumentos, cuerpos, cabeceras y tokens. `AuditPartitions` mantiene las particiones mensuales de ambas tablas.
+
 ## Reglas
 1. **Cambios de entidades**: automáticos para entidades `IAuditable` vía `AuditTrailInterceptor` (acción `entity.<entidad>.created|updated|deleted`, valores antes/después en JSON). Marca campos sensibles con `[AuditIgnore]` (hashes de tokens, códigos) para excluirlos. `User` no es `IAuditable`: sus cambios se auditan como eventos de seguridad.
 2. **Acciones de negocio**: explícitas en el handler con `audit.RecordBusiness("<module>.<entity>.<verbo>", nameof(Entity), id, data)`.

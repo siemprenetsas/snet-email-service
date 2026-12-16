@@ -9,6 +9,10 @@ description: Caché con HybridCache (memoria L1 + Redis L2), claves por tenant, 
 - Una lectura frecuente y costosa con datos que cambian poco (configuración, catálogos, permisos resueltos).
 - Hay un cuello de botella medido; no caches por defecto.
 
+## Datos de integraciones
+
+`AddPlatformCache` configura HybridCache en Api y Worker. El documento público CIMD es global, se identifica por el hash de su URL y caduca en una hora como máximo. Los límites por credencial, la idempotencia y MRTR incluyen el tenant y la credencial. Usa las operaciones atómicas de Redis para reservas y consumo único.
+
 ## Reglas
 1. Usa solo `HybridCache` (inyectado). Redis es el L2 configurado por Aspire (`redis`).
 2. Clave: `"<module>:<entity>:<tenantId>:<id>"`. **Toda clave de datos de tenant incluye el tenantId**.

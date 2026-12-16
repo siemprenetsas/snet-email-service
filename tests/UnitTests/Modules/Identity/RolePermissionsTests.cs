@@ -9,16 +9,17 @@ public sealed class RolePermissionsTests
     [Fact]
     public void Admin_HasEveryMembersPermission() =>
         RolePermissions.For(TenantRole.Admin).ShouldBe(
-            [IdentityPermissions.MembersRead, IdentityPermissions.MembersInvite, IdentityPermissions.MembersManage],
+            [IdentityPermissions.MembersRead, IdentityPermissions.MembersInvite, IdentityPermissions.MembersManage,
+                IdentityPermissions.ApiKeysManage, IdentityPermissions.ConnectionsManage, IdentityPermissions.IntegrationRead],
             ignoreOrder: true);
 
     [Fact]
     public void Editor_CanOnlyReadMembers() =>
-        RolePermissions.For(TenantRole.Editor).ShouldBe([IdentityPermissions.MembersRead]);
+        RolePermissions.For(TenantRole.Editor).ShouldBe([IdentityPermissions.MembersRead, IdentityPermissions.ConnectionsManage, IdentityPermissions.IntegrationRead]);
 
     [Fact]
     public void Viewer_HasNoMembersPermission() =>
-        RolePermissions.For(TenantRole.Viewer).ShouldBeEmpty();
+        RolePermissions.For(TenantRole.Viewer).ShouldBe([IdentityPermissions.ConnectionsManage, IdentityPermissions.IntegrationRead]);
 
     [Fact]
     public void TenantRoles_NeverGrantPlatformPermissions()

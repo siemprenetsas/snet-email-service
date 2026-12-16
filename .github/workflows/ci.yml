@@ -155,6 +155,12 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium
           npm run test:e2e
+          npm run build
+
+      - name: Consentimiento OAuth con Chromium y cliente CIMD de prueba
+        env:
+          E2E_OAUTH: '1'
+        run: dotnet test --project tests/IntegrationTests --filter-class '*OAuthBrowserTests'
 
       - name: Logs de los contenedores
         if: failure()

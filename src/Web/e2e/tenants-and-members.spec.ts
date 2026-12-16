@@ -36,6 +36,13 @@ test('alta de tenant, invitación del Admin y permisos del Viewer', async ({
   await expect(viewerPage.getByRole('link', { name: 'Miembros' })).toHaveCount(
     0,
   )
+  await expect(
+    viewerPage.getByRole('link', { name: 'Claves de API' }),
+  ).toHaveCount(0)
+  await viewerPage.goto('/settings/api-keys')
+  await expect(
+    viewerPage.getByRole('heading', { name: 'No tienes permiso' }),
+  ).toBeVisible()
   await viewerPage.goto('/settings/members')
   await expect(
     viewerPage.getByRole('heading', { name: 'No tienes permiso' }),

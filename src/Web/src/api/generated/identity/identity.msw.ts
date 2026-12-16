@@ -16,12 +16,20 @@ import type {
 
 import type {
   AcceptInvitationRequest,
+  AuthorizationConsentContinuation,
+  AuthorizationConsentRequest,
+  AuthorizationConsentResponse,
   ChangeMemberRoleRequest,
   ChangePasswordRequest,
   CompleteSetupRequest,
+  CreateApiKeyRequest,
+  CreateApiKeyResponse,
   ForgotPasswordRequest,
+  GetIntegrationIdentityResponse,
   InviteMemberRequest,
   InviteMemberResponse,
+  ListApiKeysResponse,
+  ListAuthorizedConnectionsResponse,
   ListInvitationsItem,
   ListMembersItem,
   LoginRequest,
@@ -36,9 +44,15 @@ import type {
 import {
   getAcceptInvitationResponseMock,
   getCompleteSetupResponseMock,
+  getCreateApiKeyResponseMock,
+  getDecideAuthorizationConsentResponseMock,
   getEndImpersonationResponseMock,
+  getGetAuthorizationConsentResponseMock,
+  getGetIntegrationIdentityResponseMock,
   getGetSessionResponseMock,
   getInviteMemberResponseMock,
+  getListApiKeysResponseMock,
+  getListAuthorizedConnectionsResponseMock,
   getListInvitationsResponseMock,
   getListMembersResponseMock,
   getLoginResponseMock,
@@ -47,7 +61,7 @@ import {
   getSwitchTenantResponseMock
 } from './identity.faker';
 
-export { getGetSessionResponseMock, getLoginResponseMock, getSwitchTenantResponseMock, getCompleteSetupResponseMock, getListMembersResponseMock, getInviteMemberResponseMock, getListInvitationsResponseMock, getLookupInvitationResponseMock, getAcceptInvitationResponseMock, getStartImpersonationResponseMock, getEndImpersonationResponseMock } from './identity.faker';
+export { getGetSessionResponseMock, getLoginResponseMock, getGetAuthorizationConsentResponseMock, getDecideAuthorizationConsentResponseMock, getListAuthorizedConnectionsResponseMock, getCreateApiKeyResponseMock, getListApiKeysResponseMock, getGetIntegrationIdentityResponseMock, getSwitchTenantResponseMock, getCompleteSetupResponseMock, getListMembersResponseMock, getInviteMemberResponseMock, getListInvitationsResponseMock, getLookupInvitationResponseMock, getAcceptInvitationResponseMock, getStartImpersonationResponseMock, getEndImpersonationResponseMock } from './identity.faker';
 
 
 export const getGetSessionMockHandler = (overrideResponse?: SessionResponse | ((info: Parameters<HttpResponseResolver>[0]) => Promise<SessionResponse> | SessionResponse), options?: RequestHandlerOptions) => {
@@ -80,6 +94,98 @@ export const getLogoutMockHandler = (overrideResponse?: void | ((info: Parameter
 
     return new HttpResponse(null,
       { status: 204
+      })
+  }, options)
+}
+
+export const getGetAuthorizationConsentMockHandler = (overrideResponse?: AuthorizationConsentResponse | ((info: Parameters<HttpResponseResolver<{ ticket: string }>>[0]) => Promise<AuthorizationConsentResponse> | AuthorizationConsentResponse), options?: RequestHandlerOptions) => {
+  return http.get<{ ticket: string }>('*/api/v1/identity/consent/:ticket', async (info: Parameters<HttpResponseResolver<{ ticket: string }>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getGetAuthorizationConsentResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getDecideAuthorizationConsentMockHandler = (overrideResponse?: AuthorizationConsentContinuation | ((info: Parameters<HttpResponseResolver<PathParams, AuthorizationConsentRequest>>[0]) => Promise<AuthorizationConsentContinuation> | AuthorizationConsentContinuation), options?: RequestHandlerOptions) => {
+  return http.post<PathParams, AuthorizationConsentRequest>('*/api/v1/identity/consent', async (info: Parameters<HttpResponseResolver<PathParams, AuthorizationConsentRequest>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getDecideAuthorizationConsentResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getListAuthorizedConnectionsMockHandler = (overrideResponse?: ListAuthorizedConnectionsResponse[] | ((info: Parameters<HttpResponseResolver>[0]) => Promise<ListAuthorizedConnectionsResponse[]> | ListAuthorizedConnectionsResponse[]), options?: RequestHandlerOptions) => {
+  return http.get('*/api/v1/identity/connections', async (info: Parameters<HttpResponseResolver>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getListAuthorizedConnectionsResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getRevokeAuthorizedConnectionMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ id: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
+  return http.delete<{ id: string }>('*/api/v1/identity/connections/:id', async (info: Parameters<HttpResponseResolver<{ id: string }>>[0]) => {
+  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
+
+    return new HttpResponse(null,
+      { status: 204
+      })
+  }, options)
+}
+
+export const getCreateApiKeyMockHandler = (overrideResponse?: CreateApiKeyResponse | ((info: Parameters<HttpResponseResolver<PathParams, CreateApiKeyRequest>>[0]) => Promise<CreateApiKeyResponse> | CreateApiKeyResponse), options?: RequestHandlerOptions) => {
+  return http.post<PathParams, CreateApiKeyRequest>('*/api/v1/identity/api-keys', async (info: Parameters<HttpResponseResolver<PathParams, CreateApiKeyRequest>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getCreateApiKeyResponseMock(),
+      { status: 201
+      })
+  }, options)
+}
+
+export const getListApiKeysMockHandler = (overrideResponse?: ListApiKeysResponse[] | ((info: Parameters<HttpResponseResolver>[0]) => Promise<ListApiKeysResponse[]> | ListApiKeysResponse[]), options?: RequestHandlerOptions) => {
+  return http.get('*/api/v1/identity/api-keys', async (info: Parameters<HttpResponseResolver>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getListApiKeysResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getRevokeApiKeyMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ id: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
+  return http.delete<{ id: string }>('*/api/v1/identity/api-keys/:id', async (info: Parameters<HttpResponseResolver<{ id: string }>>[0]) => {
+  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
+
+    return new HttpResponse(null,
+      { status: 204
+      })
+  }, options)
+}
+
+export const getGetIntegrationIdentityMockHandler = (overrideResponse?: GetIntegrationIdentityResponse | ((info: Parameters<HttpResponseResolver>[0]) => Promise<GetIntegrationIdentityResponse> | GetIntegrationIdentityResponse), options?: RequestHandlerOptions) => {
+  return http.get('*/api/v1/identity/integration', async (info: Parameters<HttpResponseResolver>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getGetIntegrationIdentityResponseMock(),
+      { status: 200
       })
   }, options)
 }
@@ -255,6 +361,14 @@ export const getIdentityMock = () => [
   getGetSessionMockHandler(),
   getLoginMockHandler(),
   getLogoutMockHandler(),
+  getGetAuthorizationConsentMockHandler(),
+  getDecideAuthorizationConsentMockHandler(),
+  getListAuthorizedConnectionsMockHandler(),
+  getRevokeAuthorizedConnectionMockHandler(),
+  getCreateApiKeyMockHandler(),
+  getListApiKeysMockHandler(),
+  getRevokeApiKeyMockHandler(),
+  getGetIntegrationIdentityMockHandler(),
   getSwitchTenantMockHandler(),
   getCompleteSetupMockHandler(),
   getChangePasswordMockHandler(),

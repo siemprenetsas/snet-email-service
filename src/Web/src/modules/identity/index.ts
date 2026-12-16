@@ -1,4 +1,6 @@
 // Módulo Identity del frontend: sesión, permisos en la UI, miembros e invitaciones.
+export { ApiKeysPage } from './components/api-keys'
+export { ConnectionsPage, ConsentPage } from './components/connections'
 export { AcceptInvitation } from './components/accept-invitation'
 export { Can } from './components/can'
 export { ChangePasswordForm } from './components/change-password-form'

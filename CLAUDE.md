@@ -24,6 +24,10 @@ Un feature no está terminado si `slice-compliance` tiene algún ❌.
 | Tests | xUnit v3 (Microsoft.Testing.Platform), Shouldly, Testcontainers, Respawn, ArchUnitNET, Vitest, Testing Library, MSW 3, Playwright |
 | Entrega | GitHub Actions → GHCR → Dokploy (VPS) |
 
+## Integraciones de F2
+
+Consulta [fase-02-integraciones.md](.claude/plan/fase-02-integraciones.md) para configurar OAuth, probar MCP y desplegar los certificados. La API pública expone solo endpoints marcados con `PublicIntegration`. La única operación de producto disponible en F2 es `GetIntegrationIdentity`, compartida por REST y MCP. Las operaciones de prueba se registran únicamente en tests.
+
 ## Estructura
 
 ```

@@ -29,13 +29,21 @@ import type {
 
 import type {
   AcceptInvitationRequest,
+  AuthorizationConsentContinuation,
+  AuthorizationConsentRequest,
+  AuthorizationConsentResponse,
   ChangeMemberRoleRequest,
   ChangePasswordRequest,
   CompleteSetupRequest,
+  CreateApiKeyRequest,
+  CreateApiKeyResponse,
   ForgotPasswordRequest,
+  GetIntegrationIdentityResponse,
   HttpValidationProblemDetails,
   InviteMemberRequest,
   InviteMemberResponse,
+  ListApiKeysResponse,
+  ListAuthorizedConnectionsResponse,
   ListInvitationsItem,
   ListMembersItem,
   LoginRequest,
@@ -387,7 +395,915 @@ export const useLogout = <TError = unknown,
       > => {
       return useMutation(getLogoutMutationOptions(options), queryClient);
     }
-    export const getSwitchTenantUrl = () => {
+    export const getGetAuthorizationConsentUrl = (ticket: string,) => {
+
+
+
+
+  return `/api/v1/identity/consent/${ticket}`
+}
+
+/**
+ * @summary Consulta la autorización solicitada
+ */
+export const getAuthorizationConsent = async (ticket: string, options?: Parameters<typeof customFetch>[1]): Promise<AuthorizationConsentResponse> => {
+
+  return customFetch<AuthorizationConsentResponse>(getGetAuthorizationConsentUrl(ticket),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAuthorizationConsentQueryKey = (ticket: string,) => {
+    const queryKey = [
+    `/api/v1/identity/consent/${ticket}`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getAuthorizationConsent>>, unknown>;
+    }
+
+
+export const getGetAuthorizationConsentQueryOptions = <TData = Awaited<ReturnType<typeof getAuthorizationConsent>>, TError = unknown>(ticket: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuthorizationConsent>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAuthorizationConsentQueryKey(ticket);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAuthorizationConsent>>> = ({ signal }) => getAuthorizationConsent(ticket, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: ticket !== null && ticket !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAuthorizationConsent>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAuthorizationConsent>>, TError> }
+}
+
+export type GetAuthorizationConsentQueryResult = NonNullable<Awaited<ReturnType<typeof getAuthorizationConsent>>>
+export type GetAuthorizationConsentQueryError = unknown
+
+
+/** @summary Consulta la autorización solicitada */
+export function useGetAuthorizationConsent<TData = Awaited<ReturnType<typeof getAuthorizationConsent>>, TError = unknown>(
+ ticket: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuthorizationConsent>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAuthorizationConsent>>,
+          TError,
+          Awaited<ReturnType<typeof getAuthorizationConsent>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAuthorizationConsent>>, TError> }
+/** @summary Consulta la autorización solicitada */
+export function useGetAuthorizationConsent<TData = Awaited<ReturnType<typeof getAuthorizationConsent>>, TError = unknown>(
+ ticket: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuthorizationConsent>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAuthorizationConsent>>,
+          TError,
+          Awaited<ReturnType<typeof getAuthorizationConsent>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAuthorizationConsent>>, TError> }
+/** @summary Consulta la autorización solicitada */
+export function useGetAuthorizationConsent<TData = Awaited<ReturnType<typeof getAuthorizationConsent>>, TError = unknown>(
+ ticket: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuthorizationConsent>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAuthorizationConsent>>, TError> }
+/** @summary Consulta la autorización solicitada */
+export function useGetAuthorizationConsent<TData = Awaited<ReturnType<typeof getAuthorizationConsent>>, TError = unknown>(
+ ticket: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAuthorizationConsent>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAuthorizationConsent>>, TError> } {
+
+  const queryOptions = getGetAuthorizationConsentQueryOptions(ticket,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAuthorizationConsent>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getGetAuthorizationConsentSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof getAuthorizationConsent>>, TError = unknown>(ticket: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getAuthorizationConsent>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAuthorizationConsentQueryKey(ticket);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAuthorizationConsent>>> = ({ signal }) => getAuthorizationConsent(ticket, { signal, ...requestOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof getAuthorizationConsent>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAuthorizationConsent>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type GetAuthorizationConsentSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof getAuthorizationConsent>>>
+export type GetAuthorizationConsentSuspenseQueryError = unknown
+
+
+/** @summary Consulta la autorización solicitada */
+export function useGetAuthorizationConsentSuspense<TData = Awaited<ReturnType<typeof getAuthorizationConsent>>, TError = unknown>(
+ ticket: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getAuthorizationConsent>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAuthorizationConsent>>, TError> }
+/** @summary Consulta la autorización solicitada */
+export function useGetAuthorizationConsentSuspense<TData = Awaited<ReturnType<typeof getAuthorizationConsent>>, TError = unknown>(
+ ticket: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getAuthorizationConsent>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAuthorizationConsent>>, TError> }
+/** @summary Consulta la autorización solicitada */
+export function useGetAuthorizationConsentSuspense<TData = Awaited<ReturnType<typeof getAuthorizationConsent>>, TError = unknown>(
+ ticket: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getAuthorizationConsent>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAuthorizationConsent>>, TError> }
+/** @summary Consulta la autorización solicitada */
+export function useGetAuthorizationConsentSuspense<TData = Awaited<ReturnType<typeof getAuthorizationConsent>>, TError = unknown>(
+ ticket: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getAuthorizationConsent>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAuthorizationConsent>>, TError> } {
+
+  const queryOptions = getGetAuthorizationConsentSuspenseQueryOptions(ticket,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getAuthorizationConsent>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getDecideAuthorizationConsentUrl = () => {
+
+
+
+
+  return `/api/v1/identity/consent`
+}
+
+/**
+ * @summary Aprueba o rechaza la conexión
+ */
+export const decideAuthorizationConsent = async (authorizationConsentRequest: AuthorizationConsentRequest, options?: Parameters<typeof customFetch>[1]): Promise<AuthorizationConsentContinuation> => {
+
+  return customFetch<AuthorizationConsentContinuation>(getDecideAuthorizationConsentUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(authorizationConsentRequest)
+  }
+);}
+
+
+
+
+
+export const getDecideAuthorizationConsentMutationKey = () => ['decideAuthorizationConsent'] as const;
+
+export const getDecideAuthorizationConsentMutationOptions = <TError = HttpValidationProblemDetails,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof decideAuthorizationConsent>>, TError,DecideAuthorizationConsentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof decideAuthorizationConsent>>, TError,DecideAuthorizationConsentMutationVariables, TContext> => {
+
+const mutationKey = getDecideAuthorizationConsentMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof decideAuthorizationConsent>>, DecideAuthorizationConsentMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  decideAuthorizationConsent(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DecideAuthorizationConsentMutationResult = NonNullable<Awaited<ReturnType<typeof decideAuthorizationConsent>>>
+    export type DecideAuthorizationConsentMutationBody = AuthorizationConsentRequest
+    export type DecideAuthorizationConsentMutationError = HttpValidationProblemDetails
+    export type DecideAuthorizationConsentMutationVariables = {data: AuthorizationConsentRequest}
+
+    /** @summary Aprueba o rechaza la conexión */
+export const useDecideAuthorizationConsent = <TError = HttpValidationProblemDetails,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof decideAuthorizationConsent>>, TError,DecideAuthorizationConsentMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof decideAuthorizationConsent>>,
+        TError,
+        DecideAuthorizationConsentMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDecideAuthorizationConsentMutationOptions(options), queryClient);
+    }
+    export const getListAuthorizedConnectionsUrl = () => {
+
+
+
+
+  return `/api/v1/identity/connections`
+}
+
+/**
+ * @summary Lista mis conexiones autorizadas
+ */
+export const listAuthorizedConnections = async ( options?: Parameters<typeof customFetch>[1]): Promise<ListAuthorizedConnectionsResponse[]> => {
+
+  return customFetch<ListAuthorizedConnectionsResponse[]>(getListAuthorizedConnectionsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListAuthorizedConnectionsQueryKey = () => {
+    const queryKey = [
+    `/api/v1/identity/connections`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listAuthorizedConnections>>, unknown>;
+    }
+
+
+export const getListAuthorizedConnectionsQueryOptions = <TData = Awaited<ReturnType<typeof listAuthorizedConnections>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAuthorizedConnections>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAuthorizedConnectionsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAuthorizedConnections>>> = ({ signal }) => listAuthorizedConnections({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listAuthorizedConnections>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAuthorizedConnections>>, TError> }
+}
+
+export type ListAuthorizedConnectionsQueryResult = NonNullable<Awaited<ReturnType<typeof listAuthorizedConnections>>>
+export type ListAuthorizedConnectionsQueryError = unknown
+
+
+/** @summary Lista mis conexiones autorizadas */
+export function useListAuthorizedConnections<TData = Awaited<ReturnType<typeof listAuthorizedConnections>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAuthorizedConnections>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAuthorizedConnections>>,
+          TError,
+          Awaited<ReturnType<typeof listAuthorizedConnections>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAuthorizedConnections>>, TError> }
+/** @summary Lista mis conexiones autorizadas */
+export function useListAuthorizedConnections<TData = Awaited<ReturnType<typeof listAuthorizedConnections>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAuthorizedConnections>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAuthorizedConnections>>,
+          TError,
+          Awaited<ReturnType<typeof listAuthorizedConnections>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAuthorizedConnections>>, TError> }
+/** @summary Lista mis conexiones autorizadas */
+export function useListAuthorizedConnections<TData = Awaited<ReturnType<typeof listAuthorizedConnections>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAuthorizedConnections>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAuthorizedConnections>>, TError> }
+/** @summary Lista mis conexiones autorizadas */
+export function useListAuthorizedConnections<TData = Awaited<ReturnType<typeof listAuthorizedConnections>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listAuthorizedConnections>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAuthorizedConnections>>, TError> } {
+
+  const queryOptions = getListAuthorizedConnectionsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAuthorizedConnections>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getListAuthorizedConnectionsSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof listAuthorizedConnections>>, TError = unknown>( options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof listAuthorizedConnections>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListAuthorizedConnectionsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAuthorizedConnections>>> = ({ signal }) => listAuthorizedConnections({ signal, ...requestOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof listAuthorizedConnections>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAuthorizedConnections>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type ListAuthorizedConnectionsSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof listAuthorizedConnections>>>
+export type ListAuthorizedConnectionsSuspenseQueryError = unknown
+
+
+/** @summary Lista mis conexiones autorizadas */
+export function useListAuthorizedConnectionsSuspense<TData = Awaited<ReturnType<typeof listAuthorizedConnections>>, TError = unknown>(
+  options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof listAuthorizedConnections>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAuthorizedConnections>>, TError> }
+/** @summary Lista mis conexiones autorizadas */
+export function useListAuthorizedConnectionsSuspense<TData = Awaited<ReturnType<typeof listAuthorizedConnections>>, TError = unknown>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof listAuthorizedConnections>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAuthorizedConnections>>, TError> }
+/** @summary Lista mis conexiones autorizadas */
+export function useListAuthorizedConnectionsSuspense<TData = Awaited<ReturnType<typeof listAuthorizedConnections>>, TError = unknown>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof listAuthorizedConnections>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAuthorizedConnections>>, TError> }
+/** @summary Lista mis conexiones autorizadas */
+export function useListAuthorizedConnectionsSuspense<TData = Awaited<ReturnType<typeof listAuthorizedConnections>>, TError = unknown>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof listAuthorizedConnections>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAuthorizedConnections>>, TError> } {
+
+  const queryOptions = getListAuthorizedConnectionsSuspenseQueryOptions(options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listAuthorizedConnections>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getRevokeAuthorizedConnectionUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/identity/connections/${id}`
+}
+
+/**
+ * @summary Revoca una conexión y sus tokens
+ */
+export const revokeAuthorizedConnection = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getRevokeAuthorizedConnectionUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getRevokeAuthorizedConnectionMutationKey = () => ['revokeAuthorizedConnection'] as const;
+
+export const getRevokeAuthorizedConnectionMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeAuthorizedConnection>>, TError,RevokeAuthorizedConnectionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof revokeAuthorizedConnection>>, TError,RevokeAuthorizedConnectionMutationVariables, TContext> => {
+
+const mutationKey = getRevokeAuthorizedConnectionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof revokeAuthorizedConnection>>, RevokeAuthorizedConnectionMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  revokeAuthorizedConnection(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RevokeAuthorizedConnectionMutationResult = NonNullable<Awaited<ReturnType<typeof revokeAuthorizedConnection>>>
+
+    export type RevokeAuthorizedConnectionMutationError = unknown
+    export type RevokeAuthorizedConnectionMutationVariables = {id: string}
+
+    /** @summary Revoca una conexión y sus tokens */
+export const useRevokeAuthorizedConnection = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeAuthorizedConnection>>, TError,RevokeAuthorizedConnectionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof revokeAuthorizedConnection>>,
+        TError,
+        RevokeAuthorizedConnectionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRevokeAuthorizedConnectionMutationOptions(options), queryClient);
+    }
+    export const getCreateApiKeyUrl = () => {
+
+
+
+
+  return `/api/v1/identity/api-keys`
+}
+
+/**
+ * @summary Crea una clave de integración
+ */
+export const createApiKey = async (createApiKeyRequest: CreateApiKeyRequest, options?: Parameters<typeof customFetch>[1]): Promise<CreateApiKeyResponse> => {
+
+  return customFetch<CreateApiKeyResponse>(getCreateApiKeyUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(createApiKeyRequest)
+  }
+);}
+
+
+
+
+
+export const getCreateApiKeyMutationKey = () => ['createApiKey'] as const;
+
+export const getCreateApiKeyMutationOptions = <TError = HttpValidationProblemDetails,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createApiKey>>, TError,CreateApiKeyMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createApiKey>>, TError,CreateApiKeyMutationVariables, TContext> => {
+
+const mutationKey = getCreateApiKeyMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createApiKey>>, CreateApiKeyMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createApiKey(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateApiKeyMutationResult = NonNullable<Awaited<ReturnType<typeof createApiKey>>>
+    export type CreateApiKeyMutationBody = CreateApiKeyRequest
+    export type CreateApiKeyMutationError = HttpValidationProblemDetails
+    export type CreateApiKeyMutationVariables = {data: CreateApiKeyRequest}
+
+    /** @summary Crea una clave de integración */
+export const useCreateApiKey = <TError = HttpValidationProblemDetails,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createApiKey>>, TError,CreateApiKeyMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createApiKey>>,
+        TError,
+        CreateApiKeyMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateApiKeyMutationOptions(options), queryClient);
+    }
+    export const getListApiKeysUrl = () => {
+
+
+
+
+  return `/api/v1/identity/api-keys`
+}
+
+/**
+ * @summary Lista las claves del tenant
+ */
+export const listApiKeys = async ( options?: Parameters<typeof customFetch>[1]): Promise<ListApiKeysResponse[]> => {
+
+  return customFetch<ListApiKeysResponse[]>(getListApiKeysUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListApiKeysQueryKey = () => {
+    const queryKey = [
+    `/api/v1/identity/api-keys`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listApiKeys>>, unknown>;
+    }
+
+
+export const getListApiKeysQueryOptions = <TData = Awaited<ReturnType<typeof listApiKeys>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listApiKeys>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListApiKeysQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listApiKeys>>> = ({ signal }) => listApiKeys({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listApiKeys>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listApiKeys>>, TError> }
+}
+
+export type ListApiKeysQueryResult = NonNullable<Awaited<ReturnType<typeof listApiKeys>>>
+export type ListApiKeysQueryError = unknown
+
+
+/** @summary Lista las claves del tenant */
+export function useListApiKeys<TData = Awaited<ReturnType<typeof listApiKeys>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listApiKeys>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listApiKeys>>,
+          TError,
+          Awaited<ReturnType<typeof listApiKeys>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listApiKeys>>, TError> }
+/** @summary Lista las claves del tenant */
+export function useListApiKeys<TData = Awaited<ReturnType<typeof listApiKeys>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listApiKeys>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listApiKeys>>,
+          TError,
+          Awaited<ReturnType<typeof listApiKeys>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listApiKeys>>, TError> }
+/** @summary Lista las claves del tenant */
+export function useListApiKeys<TData = Awaited<ReturnType<typeof listApiKeys>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listApiKeys>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listApiKeys>>, TError> }
+/** @summary Lista las claves del tenant */
+export function useListApiKeys<TData = Awaited<ReturnType<typeof listApiKeys>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listApiKeys>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listApiKeys>>, TError> } {
+
+  const queryOptions = getListApiKeysQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listApiKeys>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getListApiKeysSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof listApiKeys>>, TError = unknown>( options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof listApiKeys>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListApiKeysQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listApiKeys>>> = ({ signal }) => listApiKeys({ signal, ...requestOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof listApiKeys>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listApiKeys>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type ListApiKeysSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof listApiKeys>>>
+export type ListApiKeysSuspenseQueryError = unknown
+
+
+/** @summary Lista las claves del tenant */
+export function useListApiKeysSuspense<TData = Awaited<ReturnType<typeof listApiKeys>>, TError = unknown>(
+  options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof listApiKeys>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listApiKeys>>, TError> }
+/** @summary Lista las claves del tenant */
+export function useListApiKeysSuspense<TData = Awaited<ReturnType<typeof listApiKeys>>, TError = unknown>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof listApiKeys>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listApiKeys>>, TError> }
+/** @summary Lista las claves del tenant */
+export function useListApiKeysSuspense<TData = Awaited<ReturnType<typeof listApiKeys>>, TError = unknown>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof listApiKeys>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listApiKeys>>, TError> }
+/** @summary Lista las claves del tenant */
+export function useListApiKeysSuspense<TData = Awaited<ReturnType<typeof listApiKeys>>, TError = unknown>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof listApiKeys>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listApiKeys>>, TError> } {
+
+  const queryOptions = getListApiKeysSuspenseQueryOptions(options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listApiKeys>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getRevokeApiKeyUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/identity/api-keys/${id}`
+}
+
+/**
+ * @summary Revoca una clave del tenant
+ */
+export const revokeApiKey = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getRevokeApiKeyUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getRevokeApiKeyMutationKey = () => ['revokeApiKey'] as const;
+
+export const getRevokeApiKeyMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeApiKey>>, TError,RevokeApiKeyMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof revokeApiKey>>, TError,RevokeApiKeyMutationVariables, TContext> => {
+
+const mutationKey = getRevokeApiKeyMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof revokeApiKey>>, RevokeApiKeyMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  revokeApiKey(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RevokeApiKeyMutationResult = NonNullable<Awaited<ReturnType<typeof revokeApiKey>>>
+
+    export type RevokeApiKeyMutationError = unknown
+    export type RevokeApiKeyMutationVariables = {id: string}
+
+    /** @summary Revoca una clave del tenant */
+export const useRevokeApiKey = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeApiKey>>, TError,RevokeApiKeyMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof revokeApiKey>>,
+        TError,
+        RevokeApiKeyMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRevokeApiKeyMutationOptions(options), queryClient);
+    }
+    export const getGetIntegrationIdentityUrl = () => {
+
+
+
+
+  return `/api/v1/identity/integration`
+}
+
+/**
+ * @summary Consulta la identidad y los permisos de la integración
+ */
+export const getIntegrationIdentity = async ( options?: Parameters<typeof customFetch>[1]): Promise<GetIntegrationIdentityResponse> => {
+
+  return customFetch<GetIntegrationIdentityResponse>(getGetIntegrationIdentityUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetIntegrationIdentityQueryKey = () => {
+    const queryKey = [
+    `/api/v1/identity/integration`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getIntegrationIdentity>>, unknown>;
+    }
+
+
+export const getGetIntegrationIdentityQueryOptions = <TData = Awaited<ReturnType<typeof getIntegrationIdentity>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getIntegrationIdentity>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetIntegrationIdentityQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getIntegrationIdentity>>> = ({ signal }) => getIntegrationIdentity({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getIntegrationIdentity>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getIntegrationIdentity>>, TError> }
+}
+
+export type GetIntegrationIdentityQueryResult = NonNullable<Awaited<ReturnType<typeof getIntegrationIdentity>>>
+export type GetIntegrationIdentityQueryError = unknown
+
+
+/** @summary Consulta la identidad y los permisos de la integración */
+export function useGetIntegrationIdentity<TData = Awaited<ReturnType<typeof getIntegrationIdentity>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getIntegrationIdentity>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getIntegrationIdentity>>,
+          TError,
+          Awaited<ReturnType<typeof getIntegrationIdentity>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getIntegrationIdentity>>, TError> }
+/** @summary Consulta la identidad y los permisos de la integración */
+export function useGetIntegrationIdentity<TData = Awaited<ReturnType<typeof getIntegrationIdentity>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getIntegrationIdentity>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getIntegrationIdentity>>,
+          TError,
+          Awaited<ReturnType<typeof getIntegrationIdentity>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getIntegrationIdentity>>, TError> }
+/** @summary Consulta la identidad y los permisos de la integración */
+export function useGetIntegrationIdentity<TData = Awaited<ReturnType<typeof getIntegrationIdentity>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getIntegrationIdentity>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getIntegrationIdentity>>, TError> }
+/** @summary Consulta la identidad y los permisos de la integración */
+export function useGetIntegrationIdentity<TData = Awaited<ReturnType<typeof getIntegrationIdentity>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getIntegrationIdentity>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getIntegrationIdentity>>, TError> } {
+
+  const queryOptions = getGetIntegrationIdentityQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getIntegrationIdentity>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getGetIntegrationIdentitySuspenseQueryOptions = <TData = Awaited<ReturnType<typeof getIntegrationIdentity>>, TError = unknown>( options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getIntegrationIdentity>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetIntegrationIdentityQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getIntegrationIdentity>>> = ({ signal }) => getIntegrationIdentity({ signal, ...requestOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof getIntegrationIdentity>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getIntegrationIdentity>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type GetIntegrationIdentitySuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof getIntegrationIdentity>>>
+export type GetIntegrationIdentitySuspenseQueryError = unknown
+
+
+/** @summary Consulta la identidad y los permisos de la integración */
+export function useGetIntegrationIdentitySuspense<TData = Awaited<ReturnType<typeof getIntegrationIdentity>>, TError = unknown>(
+  options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getIntegrationIdentity>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getIntegrationIdentity>>, TError> }
+/** @summary Consulta la identidad y los permisos de la integración */
+export function useGetIntegrationIdentitySuspense<TData = Awaited<ReturnType<typeof getIntegrationIdentity>>, TError = unknown>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getIntegrationIdentity>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getIntegrationIdentity>>, TError> }
+/** @summary Consulta la identidad y los permisos de la integración */
+export function useGetIntegrationIdentitySuspense<TData = Awaited<ReturnType<typeof getIntegrationIdentity>>, TError = unknown>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getIntegrationIdentity>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getIntegrationIdentity>>, TError> }
+/** @summary Consulta la identidad y los permisos de la integración */
+export function useGetIntegrationIdentitySuspense<TData = Awaited<ReturnType<typeof getIntegrationIdentity>>, TError = unknown>(
+  options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof getIntegrationIdentity>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getIntegrationIdentity>>, TError> } {
+
+  const queryOptions = getGetIntegrationIdentitySuspenseQueryOptions(options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getIntegrationIdentity>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSwitchTenantUrl = () => {
 
 
 

@@ -9,6 +9,10 @@ description: Estándar de CI/CD con GitHub Actions (build, tests, contrato y có
 - Crear o modificar workflows en `.github/workflows/` (`ci.yml`, `codeql.yml`, `release.yml`).
 - Cambiar cómo se construyen las imágenes o cómo se despliega (local o Dokploy).
 
+## Despliegue de OAuth
+
+Sigue la sección de despliegue de [F2](../../plan/fase-02-integraciones.md). En producción define el emisor, los dos certificados y las redes de confianza del proxy. Desactiva `OAUTH_LOCAL_COMPOSE`. El compose de pruebas mantiene las claves efímeras solo para el origen local.
+
 ## Reglas
 1. **CI en cada PR y push a `main`/`dev`** (`ci.yml`), jobs en paralelo:
    - Backend: `dotnet restore` → `dotnet build -c Release` (warnings = error) → `git diff --exit-code src/Web/openapi` → `codegen write` de Wolverine + `git diff` de `src/Core/Internal/Generated` → `dotnet test --solution Email.slnx` (Testcontainers usa el Docker del runner).

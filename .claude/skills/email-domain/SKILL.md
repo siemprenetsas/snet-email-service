@@ -27,14 +27,14 @@ description: Glosario, módulos y modelo del dominio de la plataforma de envío 
 | Módulo | Entidades (internal) | Contracts (públicos) |
 |---|---|---|
 | Tenants | Tenant, Plan | `ITenantsApi`, `TenantsPermissions`, `TenantCreated` |
-| Identity | User, Membership, Invitation, SetupState, ApiKey (F2) | `IdentityPermissions` (`IIdentityApi` cuando otro módulo lo necesite) |
+| Identity | User, Membership, Invitation, SetupState, ApiKey, OAuthConnection | `IdentityPermissions` (`IIdentityApi` cuando otro módulo lo necesite) |
 | SendingDomains | SendingDomain | `ISendingDomainsApi` (resolver remitente verificado), `SendingDomainVerified` |
 | Templates | Template, TemplateVersion | `ITemplatesApi` (obtener versión publicada, renderizar), `TemplatePublished` |
 | Contacts | Contact, ContactList, Segment | `IContactsApi` (resolver destinatarios por lotes), `ContactUnsubscribed` |
 | Campaigns | Campaign, CampaignStats | `ICampaignsApi`, `CampaignScheduled`, `CampaignCompleted` |
 | Sending | EmailMessage, DeliveryEvent | `ISendingApi` (enviar transaccional), `EmailDelivered`, `EmailBounced`, `EmailComplained` |
 | Suppressions | Suppression | `ISuppressionsApi` (`IsSuppressedAsync`, `FilterSuppressedAsync`), `AddressSuppressed` |
-| Audit | AuditEntry, ApiRequestLog (F2) | `IAuditLog` (vive en Core.Shared, implementación aquí) |
+| Audit | AuditEntry, `api_request_log` | `IAuditLog` (vive en Core.Shared, implementación aquí) |
 
 ## Estados
 **Invitation:** `Pending → Accepted`; desde `Pending`: `Revoked` (la revoca un Admin) o `Expired` (7 días, calculado). Solo se acepta o revoca en `Pending`.

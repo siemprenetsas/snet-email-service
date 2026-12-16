@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261216002430_RemoveSamples";
+    public override string LastMigrationId => "20261216025917_AddMcpTasks";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -27,6 +27,49 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("WolverineEnabled", "true");
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+        modelBuilder.Entity("Core.Infrastructure.Mcp.McpWork", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTimeOffset?>("CompletedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("completed_at");
+
+                b.Property<string>("Owner")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("owner");
+
+                b.Property<string>("State")
+                    .IsRequired()
+                    .HasColumnType("jsonb")
+                    .HasColumnName("state");
+
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<uint>("xmin")
+                    .IsConcurrencyToken()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("xid")
+                    .HasColumnName("xmin");
+
+                b.HasKey("Id")
+                    .HasName("pk_mcp_tasks");
+
+                b.HasIndex("TenantId", "CompletedAt")
+                    .HasDatabaseName("ix_mcp_tasks_tenant_id_completed_at");
+
+                b.HasIndex("TenantId", "Owner", "Id")
+                    .HasDatabaseName("ix_mcp_tasks_tenant_id_owner_id");
+
+                b.ToTable("mcp_tasks");
+            });
 
         modelBuilder.Entity("Core.Modules.Audit.AuditEntry", b =>
             {
@@ -92,6 +135,87 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     {
                         t.ExcludeFromMigrations();
                     });
+            });
+
+        modelBuilder.Entity("Core.Modules.Identity.ApiKey", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTimeOffset?>("ExpiresAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("expires_at");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("name");
+
+                b.PrimitiveCollection<string[]>("Permissions")
+                    .IsRequired()
+                    .HasColumnType("text[]")
+                    .HasColumnName("permissions");
+
+                b.Property<string>("Prefix")
+                    .IsRequired()
+                    .HasMaxLength(15)
+                    .HasColumnType("character varying(15)")
+                    .HasColumnName("prefix");
+
+                b.Property<DateTimeOffset?>("RevokedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("revoked_at");
+
+                b.Property<Guid?>("RevokedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("revoked_by");
+
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<string>("TokenHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)")
+                    .HasColumnName("token_hash");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.Property<uint>("xmin")
+                    .IsConcurrencyToken()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("xid")
+                    .HasColumnName("xmin");
+
+                b.HasKey("Id")
+                    .HasName("pk_api_keys");
+
+                b.HasIndex("Prefix")
+                    .IsUnique()
+                    .HasDatabaseName("ix_api_keys_prefix");
+
+                b.HasIndex("TenantId", "CreatedAt")
+                    .HasDatabaseName("ix_api_keys_tenant_id_created_at");
+
+                b.ToTable("api_keys");
             });
 
         modelBuilder.Entity("Core.Modules.Identity.Invitation", b =>
@@ -224,6 +348,90 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("ix_memberships_tenant_id_user_id");
 
                 b.ToTable("memberships");
+            });
+
+        modelBuilder.Entity("Core.Modules.Identity.OAuthConnection", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<string>("AuthorizationId")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("authorization_id");
+
+                b.Property<string>("ClientId")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("client_id");
+
+                b.Property<string>("ClientName")
+                    .IsRequired()
+                    .HasColumnType("text")
+                    .HasColumnName("client_name");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("created_at");
+
+                b.Property<Guid?>("CreatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("created_by");
+
+                b.Property<DateTimeOffset>("ExpiresAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("expires_at");
+
+                b.Property<Guid>("MembershipId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("membership_id");
+
+                b.PrimitiveCollection<string[]>("Permissions")
+                    .IsRequired()
+                    .HasColumnType("text[]")
+                    .HasColumnName("permissions");
+
+                b.Property<DateTimeOffset?>("RevokedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("revoked_at");
+
+                b.PrimitiveCollection<string[]>("Scopes")
+                    .IsRequired()
+                    .HasColumnType("text[]")
+                    .HasColumnName("scopes");
+
+                b.Property<Guid>("TenantId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("tenant_id");
+
+                b.Property<DateTimeOffset?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("updated_at");
+
+                b.Property<Guid?>("UpdatedBy")
+                    .HasColumnType("uuid")
+                    .HasColumnName("updated_by");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("user_id");
+
+                b.Property<uint>("xmin")
+                    .IsConcurrencyToken()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("xid")
+                    .HasColumnName("xmin");
+
+                b.HasKey("Id")
+                    .HasName("pk_oauth_connections");
+
+                b.HasIndex("TenantId", "UserId", "AuthorizationId")
+                    .IsUnique()
+                    .HasDatabaseName("ix_oauth_connections_tenant_id_user_id_authorization_id");
+
+                b.ToTable("oauth_connections");
             });
 
         modelBuilder.Entity("Core.Modules.Identity.SetupState", b =>
@@ -583,6 +791,271 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("user_tokens");
             });
 
+        modelBuilder.Entity("OpenIddict.EntityFrameworkCore.Models.OpenIddictEntityFrameworkCoreApplication", b =>
+            {
+                b.Property<string>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("text")
+                    .HasColumnName("id");
+
+                b.Property<string>("ApplicationType")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)")
+                    .HasColumnName("application_type");
+
+                b.Property<string>("ClientId")
+                    .HasMaxLength(1024)
+                    .HasColumnType("character varying(1024)")
+                    .HasColumnName("client_id");
+
+                b.Property<string>("ClientSecret")
+                    .HasColumnType("text")
+                    .HasColumnName("client_secret");
+
+                b.Property<string>("ClientType")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)")
+                    .HasColumnName("client_type");
+
+                b.Property<string>("ConcurrencyToken")
+                    .IsConcurrencyToken()
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)")
+                    .HasColumnName("concurrency_token");
+
+                b.Property<string>("ConsentType")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)")
+                    .HasColumnName("consent_type");
+
+                b.Property<string>("DisplayName")
+                    .HasColumnType("text")
+                    .HasColumnName("display_name");
+
+                b.Property<string>("DisplayNames")
+                    .HasColumnType("text")
+                    .HasColumnName("display_names");
+
+                b.Property<string>("JsonWebKeySet")
+                    .HasColumnType("text")
+                    .HasColumnName("json_web_key_set");
+
+                b.Property<string>("Permissions")
+                    .HasColumnType("text")
+                    .HasColumnName("permissions");
+
+                b.Property<string>("PostLogoutRedirectUris")
+                    .HasColumnType("text")
+                    .HasColumnName("post_logout_redirect_uris");
+
+                b.Property<string>("Properties")
+                    .HasColumnType("text")
+                    .HasColumnName("properties");
+
+                b.Property<string>("RedirectUris")
+                    .HasColumnType("text")
+                    .HasColumnName("redirect_uris");
+
+                b.Property<string>("Requirements")
+                    .HasColumnType("text")
+                    .HasColumnName("requirements");
+
+                b.Property<string>("Settings")
+                    .HasColumnType("text")
+                    .HasColumnName("settings");
+
+                b.HasKey("Id")
+                    .HasName("pk_oauth_applications");
+
+                b.HasIndex("ClientId")
+                    .IsUnique()
+                    .HasDatabaseName("ix_oauth_applications_client_id");
+
+                b.ToTable("oauth_applications");
+            });
+
+        modelBuilder.Entity("OpenIddict.EntityFrameworkCore.Models.OpenIddictEntityFrameworkCoreAuthorization", b =>
+            {
+                b.Property<string>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("text")
+                    .HasColumnName("id");
+
+                b.Property<string>("ApplicationId")
+                    .HasColumnType("text")
+                    .HasColumnName("application_id");
+
+                b.Property<string>("ConcurrencyToken")
+                    .IsConcurrencyToken()
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)")
+                    .HasColumnName("concurrency_token");
+
+                b.Property<DateTime?>("CreationDate")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("creation_date");
+
+                b.Property<string>("Properties")
+                    .HasColumnType("text")
+                    .HasColumnName("properties");
+
+                b.Property<string>("Scopes")
+                    .HasColumnType("text")
+                    .HasColumnName("scopes");
+
+                b.Property<string>("Status")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)")
+                    .HasColumnName("status");
+
+                b.Property<string>("Subject")
+                    .HasMaxLength(400)
+                    .HasColumnType("character varying(400)")
+                    .HasColumnName("subject");
+
+                b.Property<string>("Type")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)")
+                    .HasColumnName("type");
+
+                b.HasKey("Id")
+                    .HasName("pk_oauth_authorizations");
+
+                b.HasIndex("ApplicationId", "Status", "Subject", "Type")
+                    .HasDatabaseName("ix_oauth_authorizations_application_id_status_subject_type");
+
+                b.ToTable("oauth_authorizations");
+            });
+
+        modelBuilder.Entity("OpenIddict.EntityFrameworkCore.Models.OpenIddictEntityFrameworkCoreScope", b =>
+            {
+                b.Property<string>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("text")
+                    .HasColumnName("id");
+
+                b.Property<string>("ConcurrencyToken")
+                    .IsConcurrencyToken()
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)")
+                    .HasColumnName("concurrency_token");
+
+                b.Property<string>("Description")
+                    .HasColumnType("text")
+                    .HasColumnName("description");
+
+                b.Property<string>("Descriptions")
+                    .HasColumnType("text")
+                    .HasColumnName("descriptions");
+
+                b.Property<string>("DisplayName")
+                    .HasColumnType("text")
+                    .HasColumnName("display_name");
+
+                b.Property<string>("DisplayNames")
+                    .HasColumnType("text")
+                    .HasColumnName("display_names");
+
+                b.Property<string>("Name")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)")
+                    .HasColumnName("name");
+
+                b.Property<string>("Properties")
+                    .HasColumnType("text")
+                    .HasColumnName("properties");
+
+                b.Property<string>("Resources")
+                    .HasColumnType("text")
+                    .HasColumnName("resources");
+
+                b.HasKey("Id")
+                    .HasName("pk_oauth_scopes");
+
+                b.HasIndex("Name")
+                    .IsUnique()
+                    .HasDatabaseName("ix_oauth_scopes_name");
+
+                b.ToTable("oauth_scopes");
+            });
+
+        modelBuilder.Entity("OpenIddict.EntityFrameworkCore.Models.OpenIddictEntityFrameworkCoreToken", b =>
+            {
+                b.Property<string>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("text")
+                    .HasColumnName("id");
+
+                b.Property<string>("ApplicationId")
+                    .HasColumnType("text")
+                    .HasColumnName("application_id");
+
+                b.Property<string>("AuthorizationId")
+                    .HasColumnType("text")
+                    .HasColumnName("authorization_id");
+
+                b.Property<string>("ConcurrencyToken")
+                    .IsConcurrencyToken()
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)")
+                    .HasColumnName("concurrency_token");
+
+                b.Property<DateTime?>("CreationDate")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("creation_date");
+
+                b.Property<DateTime?>("ExpirationDate")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("expiration_date");
+
+                b.Property<string>("Payload")
+                    .HasColumnType("text")
+                    .HasColumnName("payload");
+
+                b.Property<string>("Properties")
+                    .HasColumnType("text")
+                    .HasColumnName("properties");
+
+                b.Property<DateTime?>("RedemptionDate")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("redemption_date");
+
+                b.Property<string>("ReferenceId")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)")
+                    .HasColumnName("reference_id");
+
+                b.Property<string>("Status")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)")
+                    .HasColumnName("status");
+
+                b.Property<string>("Subject")
+                    .HasMaxLength(400)
+                    .HasColumnType("character varying(400)")
+                    .HasColumnName("subject");
+
+                b.Property<string>("Type")
+                    .HasMaxLength(150)
+                    .HasColumnType("character varying(150)")
+                    .HasColumnName("type");
+
+                b.HasKey("Id")
+                    .HasName("pk_oauth_tokens");
+
+                b.HasIndex("AuthorizationId")
+                    .HasDatabaseName("ix_oauth_tokens_authorization_id");
+
+                b.HasIndex("ReferenceId")
+                    .IsUnique()
+                    .HasDatabaseName("ix_oauth_tokens_reference_id");
+
+                b.HasIndex("ApplicationId", "Status", "Subject", "Type")
+                    .HasDatabaseName("ix_oauth_tokens_application_id_status_subject_type");
+
+                b.ToTable("oauth_tokens");
+            });
+
         modelBuilder.Entity("Wolverine.EntityFrameworkCore.Internals.IncomingMessage", b =>
             {
                 b.Property<Guid>("Id")
@@ -729,6 +1202,45 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired()
                     .HasConstraintName("fk_user_tokens_users_user_id");
+            });
+
+        modelBuilder.Entity("OpenIddict.EntityFrameworkCore.Models.OpenIddictEntityFrameworkCoreAuthorization", b =>
+            {
+                b.HasOne("OpenIddict.EntityFrameworkCore.Models.OpenIddictEntityFrameworkCoreApplication", "Application")
+                    .WithMany("Authorizations")
+                    .HasForeignKey("ApplicationId")
+                    .HasConstraintName("fk_oauth_authorizations_oauth_applications_application_id");
+
+                b.Navigation("Application");
+            });
+
+        modelBuilder.Entity("OpenIddict.EntityFrameworkCore.Models.OpenIddictEntityFrameworkCoreToken", b =>
+            {
+                b.HasOne("OpenIddict.EntityFrameworkCore.Models.OpenIddictEntityFrameworkCoreApplication", "Application")
+                    .WithMany("Tokens")
+                    .HasForeignKey("ApplicationId")
+                    .HasConstraintName("fk_oauth_tokens_oauth_applications_application_id");
+
+                b.HasOne("OpenIddict.EntityFrameworkCore.Models.OpenIddictEntityFrameworkCoreAuthorization", "Authorization")
+                    .WithMany("Tokens")
+                    .HasForeignKey("AuthorizationId")
+                    .HasConstraintName("fk_oauth_tokens_oauth_authorizations_authorization_id");
+
+                b.Navigation("Application");
+
+                b.Navigation("Authorization");
+            });
+
+        modelBuilder.Entity("OpenIddict.EntityFrameworkCore.Models.OpenIddictEntityFrameworkCoreApplication", b =>
+            {
+                b.Navigation("Authorizations");
+
+                b.Navigation("Tokens");
+            });
+
+        modelBuilder.Entity("OpenIddict.EntityFrameworkCore.Models.OpenIddictEntityFrameworkCoreAuthorization", b =>
+            {
+                b.Navigation("Tokens");
             });
 #pragma warning restore 612, 618
     }

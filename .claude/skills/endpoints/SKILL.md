@@ -9,6 +9,10 @@ description: Reglas para definir endpoints HTTP con Minimal APIs (rutas /api/v1,
 - Exponer un caso de uso por HTTP.
 - Cambiar ruta, respuesta, permisos o metadatos OpenAPI de un endpoint.
 
+## API de integraciones
+
+Marca los endpoints públicos con `.WithMetadata(new PublicIntegration())` y su permiso. El documento `/public/openapi/public.json` solo los incluye a ellos. Para escrituras usa `new PublicIntegration(RequiresIdempotency: true)` y prueba `Idempotency-Key`, conflicto de cuerpo y repetición. Los endpoints privados conservan la sesión por cookie.
+
 ## Reglas
 1. El endpoint se define en el método `Map(RouteGroupBuilder group)` del archivo del caso de uso (ver `use-cases`).
 2. El grupo del módulo es `/api/v1/<module-kebab>` y se crea en `<Module>Module.MapEndpoints`.

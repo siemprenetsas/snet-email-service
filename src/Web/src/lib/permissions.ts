@@ -3,6 +3,9 @@ import type { SessionResponse } from '@/api/generated/model'
 
 // Permisos que la UI consulta. Son los mismos códigos de <Module>Permissions del backend (skill `authorization`).
 export const Permissions = {
+  apiKeysManage: 'identity.apikeys.manage',
+  connectionsManage: 'identity.connections.manage',
+  integrationRead: 'identity.integration.read',
   membersRead: 'identity.members.read',
   membersInvite: 'identity.members.invite',
   membersManage: 'identity.members.manage',

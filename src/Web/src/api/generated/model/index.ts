@@ -6,17 +6,25 @@
  */
 
 export * from './acceptInvitationRequest';
+export * from './authorizationConsentContinuation';
+export * from './authorizationConsentRequest';
+export * from './authorizationConsentResponse';
 export * from './changeMemberRoleRequest';
 export * from './changePasswordRequest';
 export * from './completeSetupRequest';
+export * from './createApiKeyRequest';
+export * from './createApiKeyResponse';
 export * from './createTenantRequest';
 export * from './createTenantResponse';
 export * from './cursorPageOfListTenantsItem';
 export * from './forgotPasswordRequest';
+export * from './getIntegrationIdentityResponse';
 export * from './httpValidationProblemDetails';
 export * from './httpValidationProblemDetailsErrors';
 export * from './inviteMemberRequest';
 export * from './inviteMemberResponse';
+export * from './listApiKeysResponse';
+export * from './listAuthorizedConnectionsResponse';
 export * from './listInvitationsItem';
 export * from './listMembersItem';
 export * from './listPlansItem';

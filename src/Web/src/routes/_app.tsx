@@ -27,7 +27,10 @@ export const Route = createFileRoute('/_app')({
     const needsTenant =
       !auth.tenant && !auth.impersonation && !auth.user?.isPlatformAdmin
     if (needsTenant && location.pathname !== '/select-tenant') {
-      throw redirect({ to: '/select-tenant' })
+      throw redirect({
+        to: '/select-tenant',
+        search: { redirect: location.href },
+      })
     }
     return { auth }
   },
