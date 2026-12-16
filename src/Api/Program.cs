@@ -1,6 +1,9 @@
+using Core.Infrastructure.Auth;
 using Core.Infrastructure.Messaging;
 using Core.Infrastructure.Persistence;
-using Core.Modules.Samples;
+using Core.Modules.Audit;
+using Core.Modules.Identity;
+using Core.Modules.Tenants;
 using Core.Shared;
 using Core.Shared.Http;
 using Scalar.AspNetCore;
@@ -11,8 +14,11 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
 builder.AddPersistence();
 builder.AddMessaging(MessagingRole.Api);
+builder.AddApiSecurity();
 builder.AddModules(
-    new SamplesModule());
+    new AuditModule(),
+    new TenantsModule(),
+    new IdentityModule());
 
 builder.Services.AddApiConventions();
 
@@ -20,6 +26,9 @@ var app = builder.Build();
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+
+// IP real, cabeceras de seguridad, autenticación, CSRF, autorización y rate limiting.
+app.UseApiSecurity();
 
 if (app.Environment.IsDevelopment())
 {

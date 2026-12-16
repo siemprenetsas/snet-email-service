@@ -32,6 +32,12 @@ internal sealed partial class DatabaseMigrator(
 
             LogMigrated(logger);
 
+            // Datos semilla, particiones y demás tareas idempotentes de los módulos.
+            foreach (IDatabaseInitializer initializer in scope.ServiceProvider.GetServices<IDatabaseInitializer>())
+            {
+                await initializer.InitializeAsync(cancellationToken);
+            }
+
             // Provisiona inbox, outbox y colas de Wolverine (CreateOrUpdate: nunca borra datos). Se resuelve aquí
             // y no en el constructor porque el host aún se está construyendo cuando se crea este servicio.
             await serviceProvider.GetRequiredService<IHost>().SetupResources(cancellationToken);

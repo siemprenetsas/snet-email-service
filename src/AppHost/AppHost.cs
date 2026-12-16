@@ -36,7 +36,9 @@ var redis = builder.AddRedis("redis")
     .PublishAsDockerComposeService((_, service) => service.Restart = "unless-stopped");
 
 // Servidor SMTP de desarrollo y del despliegue local: recibe los correos. En producción se usa Amazon SES.
+// UI en http://localhost:8025 también en `aspire run` (los E2E leen los correos por su API).
 var mailpit = builder.AddMailPit("mailpit")
+    .WithHttpHostPort(8025)
     .WithExternalHttpEndpoints()
     .PublishAsDockerComposeService((_, service) =>
     {
@@ -46,8 +48,15 @@ var mailpit = builder.AddMailPit("mailpit")
         service.Restart = "unless-stopped";
     });
 
-// TEMPORAL (F0): activa el módulo Samples. Se elimina al cerrar F1.
-var samplesEnabled = builder.AddParameter("samples-enabled", "true", publishValueAsDefault: true);
+// URL pública de la SPA para los enlaces de los correos (invitaciones, restablecer contraseña). En `aspire run`
+// la SPA la sirve Vite; en el compose, la Api.
+var publicBaseUrl = builder.AddParameter(
+    "public-base-url",
+    builder.ExecutionContext.IsPublishMode ? "http://localhost:8180" : "http://localhost:5173",
+    publishValueAsDefault: true);
+
+// Intentos por minuto y por IP en login, setup, recuperación de contraseña e invitaciones.
+var authRateLimit = builder.AddParameter("auth-rate-limit", "20", publishValueAsDefault: true);
 
 // Aplica las migraciones y provisiona la mensajería; luego termina. Api y Worker esperan a que finalice.
 var migrations = builder.AddDotnetProject("migrations", "../MigrationService/MigrationService.csproj")
@@ -59,7 +68,8 @@ var migrations = builder.AddDotnetProject("migrations", "../MigrationService/Mig
 var api = builder.AddDotnetProject("api", "../Api/Api.csproj")
     .WithReference(appDb)
     .WithReference(redis)
-    .WithEnvironment("Samples__Enabled", samplesEnabled)
+    .WithEnvironment("App__PublicBaseUrl", publicBaseUrl)
+    .WithEnvironment("RateLimiting__Auth__PermitLimit", authRateLimit)
     .WaitFor(redis)
     .WaitForCompletion(migrations)
     .WithHttpHealthCheck("/health")
@@ -75,6 +85,7 @@ var worker = builder.AddDotnetProject("worker", "../Worker/Worker.csproj")
     .WithReference(appDb)
     .WithReference(redis)
     .WithReference(mailpit)
+    .WithEnvironment("App__PublicBaseUrl", publicBaseUrl)
     .WaitFor(redis)
     .WaitForCompletion(migrations)
     .WithHttpHealthCheck("/health")
