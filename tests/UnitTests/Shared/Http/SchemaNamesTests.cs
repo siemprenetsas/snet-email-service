@@ -1,4 +1,4 @@
-using Core.Modules.Samples;
+using Core.Modules.Tenants;
 using Core.Shared.Http;
 using Core.Shared.Pagination;
 
@@ -9,12 +9,12 @@ public sealed class SchemaNamesTests
     [Fact]
     public void For_NestedType_PrefixesDeclaringType()
     {
-        SchemaNames.For(typeof(CreateNote.Request)).ShouldBe("CreateNoteRequest");
+        SchemaNames.For(typeof(CreateTenant.Request)).ShouldBe("CreateTenantRequest");
     }
 
     [Fact]
     public void For_GenericType_JoinsArgumentsWithOf()
     {
-        SchemaNames.For(typeof(CursorPage<ListNotes.Item>)).ShouldBe("CursorPageOfListNotesItem");
+        SchemaNames.For(typeof(CursorPage<ListTenants.Item>)).ShouldBe("CursorPageOfListTenantsItem");
     }
 }

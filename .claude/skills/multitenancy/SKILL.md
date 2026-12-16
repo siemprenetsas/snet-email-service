@@ -12,15 +12,16 @@ description: Multi-tenancy con base de datos compartida (ITenantOwned, ITenantCo
 
 ## Reglas
 1. Toda entidad de datos de tenant implementa `ITenantOwned`. Entidades de plataforma (tenants, planes, usuarios globales) no.
-2. `ITenantContext` es la única fuente del tenant actual. En HTTP sale del claim `tenant_id` (cookie, token) o de la API key; en mensajes, del `TenantId` del envelope de Wolverine.
-3. `AppDbContext` aplica un filtro global `e.TenantId == tenantContext.TenantId` a todo `ITenantOwned`. El interceptor `TenantInterceptor` asigna `TenantId` al insertar y **rechaza** modificar entidades de otro tenant.
+2. `ITenantContext` es la única fuente del tenant actual. En HTTP sale del claim `tenant_id` (cookie, token) o de la API key; en mensajes, del `TenantId` del envelope de Wolverine, que restablece el middleware global `TenantContextMiddleware`. Fuera de una petición (jobs, handlers de plataforma) se fija con `ITenantContextSetter.Set(...)`; ambas interfaces son la misma instancia por scope.
+3. `AppDbContext` aplica un filtro global **con nombre** (`AppDbContext.TenantFilter = "Tenant"`) `e.TenantId == tenantContext.TenantId` a todo `ITenantOwned`. El interceptor `TenantInterceptor` asigna `TenantId` al insertar y **rechaza** modificar entidades de otro tenant.
 4. Sin tenant en contexto, las consultas a `ITenantOwned` no devuelven nada (falla cerrado).
 5. Un recurso de otro tenant responde **404**, nunca 403 (no revelar existencia).
-6. Al publicar mensajes para un tenant: `new DeliveryOptions { TenantId = tenantId.ToString() }` (o lo propaga el outbox desde el contexto actual).
+6. Al publicar mensajes, el outbox (`IDbContextOutbox<AppDbContext>`, registrado por `MessagingExtensions`) pone en el envelope el `TenantId` del contexto actual. Para otro tenant: `new DeliveryOptions { TenantId = tenantId.ToString() }`.
 7. Jobs de plataforma que recorren todos los tenants iteran explícitamente y establecen el contexto por tenant; nunca desactivan el filtro global.
-8. **Suplantación**: solo SuperAdmin; requiere motivo, dura un tiempo limitado, agrega claims `tenant_id` + `impersonator_id`, la UI muestra un banner y todo queda auditado con `ImpersonatorId`.
-9. Claves de caché, grupos de SignalR y rutas de archivos incluyen el tenantId.
-10. Índices de tablas de tenant empiezan por `tenant_id`.
+8. Lecturas entre tenants solo en la **lista permitida** de funciones de plataforma, que vigila `SecurityRulesTests.IgnoreQueryFilters_IsOnlyUsedByTheAllowList`. Hoy: `Core.Modules.Identity.PlatformQueries` (membresías del usuario para el selector de tenant, invitación por token, conteo de Admins). Omiten solo el filtro de tenant: `IgnoreQueryFilters([AppDbContext.TenantFilter])`.
+9. **Suplantación** (`POST/DELETE /api/v1/identity/impersonation`, permiso `platform.tenants.impersonate`): solo SuperAdmin; motivo de 10 a 500 caracteres, de 5 a 60 minutos; agrega claims `tenant_id` + `impersonator_id` + `impersonation_expires_at` y da los permisos de Admin del tenant. La UI muestra un banner y todo queda auditado con `ImpersonatorId`.
+10. Claves de caché, grupos de SignalR y rutas de archivos incluyen el tenantId.
+11. Índices de tablas de tenant empiezan por `tenant_id`.
 
 ## Ejemplo
 ```csharp
@@ -46,4 +47,5 @@ response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
 
 ## Verificación
 - Cada endpoint de lectura/escritura tiene test de aislamiento entre dos tenants.
-- Test de convención: toda entidad `ITenantOwned` tiene filtro global.
+- Test de convención (`SecurityRulesTests`): toda entidad `ITenantOwned` tiene el filtro `Tenant`; `IgnoreQueryFilters` solo en la lista permitida.
+- Integración: el handler del Worker ve el tenant del envelope (`Invite_PublishesTheEmailWithTheTenantInTheEnvelope`).

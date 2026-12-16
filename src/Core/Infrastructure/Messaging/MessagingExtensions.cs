@@ -1,9 +1,12 @@
 using Core.Infrastructure.Persistence;
+using Core.Infrastructure.Tenancy;
 using Core.Shared;
 using JasperFx;
 using JasperFx.CodeGeneration;
+using JasperFx.CodeGeneration.Model;
 using JasperFx.Core;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Npgsql;
 using Wolverine;
@@ -68,10 +71,19 @@ public static class MessagingExtensions
             // Todo mensaje se procesa en el Worker: la Api solo publica.
             opts.PublishAllMessages().ToPostgresqlQueue(WorkerQueue);
 
+            // Cada handler ve el tenant con el que se publicó el mensaje (envelope.TenantId).
+            opts.Policies.AddMiddleware(typeof(TenantContextMiddleware));
+
+            // Los servicios de los módulos son internos y el contexto de tenant es una sola instancia por scope con
+            // dos interfaces (fábricas lambda): el código generado los pide al contenedor del scope, así comparten
+            // el mismo AppDbContext y el mismo tenant que el handler.
+            opts.ServiceLocationPolicy = ServiceLocationPolicy.AlwaysAllowed;
+
             switch (role)
             {
                 case MessagingRole.Worker:
                     opts.ListenToPostgresqlQueue(WorkerQueue);
+                    opts.Schedules.ScheduleRecurring<DailyMaintenance>("0 3 * * *");
                     break;
                 case MessagingRole.Migrations:
                     opts.Durability.Mode = DurabilityMode.ServerlessWithOutbox;
@@ -84,8 +96,20 @@ public static class MessagingExtensions
             ConfigureErrorPolicies(opts);
         });
 
+        RegisterTenantAwareOutbox(builder.Services);
+
         return builder;
     }
+
+    // Los mensajes que publica un caso de uso (incluidos los eventos de dominio) llevan el tenant de la sesión en
+    // el envelope; el middleware del Worker lo restablece antes de cada handler (ver skill `multitenancy`).
+    private static void RegisterTenantAwareOutbox(IServiceCollection services) =>
+        services.AddScoped<IDbContextOutbox<AppDbContext>>(sp =>
+        {
+            var outbox = ActivatorUtilities.CreateInstance<DbContextOutbox<AppDbContext>>(sp);
+            outbox.TenantId = sp.GetRequiredService<ITenantContext>().TenantId?.ToString();
+            return outbox;
+        });
 
     // Código generado de los handlers: en producción se carga el código pregenerado y versionado en
     // src/Core/Internal/Generated (arranque rápido, sin compilar en runtime); en desarrollo y tests se compila

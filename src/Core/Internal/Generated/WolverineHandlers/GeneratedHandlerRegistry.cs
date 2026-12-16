@@ -9,7 +9,7 @@ namespace Internal.Generated.WolverineHandlers
     {
         public override System.Type[] HandlerTypes()
         {
-            return new System.Type[] { typeof(Core.Modules.Samples.NoteCreatedHandler) };
+            return new System.Type[] { typeof(Core.Infrastructure.Email.SendSystemEmailHandler), typeof(Core.Modules.Audit.AuditMaintenanceHandler), typeof(Core.Modules.Identity.TenantCreatedHandler) };
         }
 
         public override System.Type[] MessageTypes()
@@ -19,7 +19,7 @@ namespace Internal.Generated.WolverineHandlers
 
         public override System.Type[] RootedTypes()
         {
-            return new System.Type[] { typeof(Core.Modules.Samples.NoteCreatedHandler), typeof(Core.Modules.Samples.NoteCreatedDomainEvent) };
+            return new System.Type[] { typeof(Core.Infrastructure.Email.SendSystemEmailHandler), typeof(Core.Modules.Audit.AuditMaintenanceHandler), typeof(Core.Modules.Identity.TenantCreatedHandler), typeof(Core.Infrastructure.Email.SendSystemEmail), typeof(Core.Infrastructure.Messaging.DailyMaintenance), typeof(Core.Modules.Tenants.Contracts.TenantCreated) };
         }
     }
 
@@ -33,9 +33,15 @@ namespace Internal.Generated.WolverineHandlers
     {
         [global::System.Runtime.CompilerServices.ModuleInitializer]
         [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.GeneratedHandlerRegistry))]
-        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.NoteCreatedDomainEventHandler438587723))]
-        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Core.Modules.Samples.NoteCreatedHandler))]
-        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Core.Modules.Samples.NoteCreatedDomainEvent))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.DailyMaintenanceHandler1676526910))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.SendSystemEmailHandler211945969))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Internal.Generated.WolverineHandlers.TenantCreatedHandler449258066))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Core.Infrastructure.Email.SendSystemEmailHandler))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Core.Modules.Audit.AuditMaintenanceHandler))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Core.Modules.Identity.TenantCreatedHandler))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Core.Infrastructure.Email.SendSystemEmail))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Core.Infrastructure.Messaging.DailyMaintenance))]
+        [global::System.Diagnostics.CodeAnalysis.DynamicDependency(global::System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.All, typeof(global::Core.Modules.Tenants.Contracts.TenantCreated))]
         public static void Pin()
         {
             // Intentionally empty. The [DynamicDependency] attributes above are the payload: they root the generated types for Native AOT, and [ModuleInitializer] guarantees this method is itself an ILC root.

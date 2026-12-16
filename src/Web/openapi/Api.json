@@ -5,18 +5,18 @@
     "version": "1.0.0"
   },
   "paths": {
-    "/api/v1/samples/notes": {
+    "/api/v1/tenants": {
       "post": {
         "tags": [
-          "Samples"
+          "Tenants"
         ],
-        "summary": "Crea una nota de ejemplo",
-        "operationId": "CreateNote",
+        "summary": "Crea un tenant e invita a su primer administrador",
+        "operationId": "CreateTenant",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateNoteRequest"
+                "$ref": "#/components/schemas/CreateTenantRequest"
               }
             }
           },
@@ -28,7 +28,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CreateNoteResponse"
+                  "$ref": "#/components/schemas/CreateTenantResponse"
                 }
               }
             }
@@ -47,10 +47,10 @@
       },
       "get": {
         "tags": [
-          "Samples"
+          "Tenants"
         ],
-        "summary": "Lista las notas de ejemplo, de la más reciente a la más antigua",
-        "operationId": "ListNotes",
+        "summary": "Lista los tenants de la plataforma",
+        "operationId": "ListTenants",
         "parameters": [
           {
             "name": "cursor",
@@ -75,7 +75,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CursorPageOfListNotesItem"
+                  "$ref": "#/components/schemas/CursorPageOfListTenantsItem"
                 }
               }
             }
@@ -93,16 +93,365 @@
         }
       }
     },
-    "/api/v1/samples/notes/{id}": {
+    "/api/v1/tenants/plans": {
       "get": {
         "tags": [
-          "Samples"
+          "Tenants"
         ],
-        "summary": "Obtiene una nota de ejemplo",
-        "operationId": "GetNote",
+        "summary": "Lista los planes disponibles",
+        "operationId": "ListPlans",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ListPlansItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/identity/session": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Devuelve la sesión actual (o que no hay sesión)",
+        "operationId": "GetSession",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Inicia sesión con correo y contraseña",
+        "operationId": "Login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Cierra la sesión",
+        "operationId": "Logout",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/identity/session/tenant": {
+      "put": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Cambia el tenant activo de la sesión",
+        "operationId": "SwitchTenant",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SwitchTenantRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/identity/setup": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Crea el primer SuperAdmin de la plataforma con el código de configuración",
+        "operationId": "CompleteSetup",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteSetupRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/identity/password": {
+      "put": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Cambia la contraseña de la sesión actual",
+        "operationId": "ChangePassword",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/identity/password/forgot": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Envía un enlace para restablecer la contraseña",
+        "operationId": "ForgotPassword",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/identity/password/reset": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Restablece la contraseña con el enlace del correo",
+        "operationId": "ResetPassword",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/identity/members": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Lista los miembros del tenant",
+        "operationId": "ListMembers",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ListMembersItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/identity/members/{membershipId}/role": {
+      "put": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Cambia el rol de un miembro del tenant",
+        "operationId": "ChangeMemberRole",
         "parameters": [
           {
-            "name": "id",
+            "name": "membershipId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeMemberRoleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/identity/members/{membershipId}": {
+      "delete": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Quita a un miembro del tenant",
+        "operationId": "RemoveMember",
+        "parameters": [
+          {
+            "name": "membershipId",
             "in": "path",
             "required": true,
             "schema": {
@@ -112,22 +461,235 @@
           }
         ],
         "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/identity/invitations": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Invita a una persona al tenant",
+        "operationId": "InviteMember",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteMemberRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteMemberResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Lista las invitaciones del tenant que no se han aceptado",
+        "operationId": "ListInvitations",
+        "responses": {
           "200": {
             "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GetNoteResponse"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ListInvitationsItem"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/identity/invitations/{invitationId}": {
+      "delete": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Revoca una invitación pendiente",
+        "operationId": "RevokeInvitation",
+        "parameters": [
+          {
+            "name": "invitationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/v1/identity/invitations/lookup": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Consulta una invitación por su token",
+        "operationId": "LookupInvitation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LookupInvitationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookupInvitationResponse"
                 }
               }
             }
           },
-          "404": {
-            "description": "Not Found",
+          "400": {
+            "description": "Bad Request",
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/identity/invitations/accept": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Acepta una invitación (crea la cuenta si no existe)",
+        "operationId": "AcceptInvitation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptInvitationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/identity/impersonation": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Inicia la suplantación de un tenant (SuperAdmin)",
+        "operationId": "StartImpersonation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartImpersonationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Termina la suplantación activa",
+        "operationId": "EndImpersonation",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionResponse"
                 }
               }
             }
@@ -138,22 +700,104 @@
   },
   "components": {
     "schemas": {
-      "CreateNoteRequest": {
+      "AcceptInvitationRequest": {
         "required": [
-          "title"
+          "token",
+          "displayName",
+          "password"
         ],
         "type": "object",
         "properties": {
-          "title": {
+          "token": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "password": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ChangeMemberRoleRequest": {
+        "required": [
+          "role"
+        ],
+        "type": "object",
+        "properties": {
+          "role": {
             "type": "string"
           }
         }
       },
-      "CreateNoteResponse": {
+      "ChangePasswordRequest": {
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ],
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string"
+          },
+          "newPassword": {
+            "type": "string"
+          }
+        }
+      },
+      "CompleteSetupRequest": {
+        "required": [
+          "code",
+          "email",
+          "displayName",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateTenantRequest": {
+        "required": [
+          "name",
+          "planId",
+          "adminEmail"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "planId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "adminEmail": {
+            "type": "string"
+          }
+        }
+      },
+      "CreateTenantResponse": {
         "required": [
           "id",
-          "title",
-          "createdAt"
+          "name"
         ],
         "type": "object",
         "properties": {
@@ -161,16 +805,12 @@
             "type": "string",
             "format": "uuid"
           },
-          "title": {
+          "name": {
             "type": "string"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
           }
         }
       },
-      "CursorPageOfListNotesItem": {
+      "CursorPageOfListTenantsItem": {
         "required": [
           "items",
           "nextCursor"
@@ -180,7 +820,7 @@
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ListNotesItem"
+              "$ref": "#/components/schemas/ListTenantsItem"
             }
           },
           "nextCursor": {
@@ -192,32 +832,14 @@
           }
         }
       },
-      "GetNoteResponse": {
+      "ForgotPasswordRequest": {
         "required": [
-          "id",
-          "title",
-          "createdAt",
-          "processedAt"
+          "email"
         ],
         "type": "object",
         "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "title": {
+          "email": {
             "type": "string"
-          },
-          "createdAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "processedAt": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date-time"
           }
         }
       },
@@ -266,12 +888,41 @@
           }
         }
       },
-      "ListNotesItem": {
+      "InviteMemberRequest": {
+        "required": [
+          "email",
+          "role"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        }
+      },
+      "InviteMemberResponse": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ListInvitationsItem": {
         "required": [
           "id",
-          "title",
-          "createdAt",
-          "processedAt"
+          "email",
+          "role",
+          "status",
+          "expiresAt",
+          "createdAt"
         ],
         "type": "object",
         "properties": {
@@ -279,55 +930,364 @@
             "type": "string",
             "format": "uuid"
           },
-          "title": {
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ListMembersItem": {
+        "required": [
+          "membershipId",
+          "userId",
+          "email",
+          "displayName",
+          "role",
+          "joinedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "membershipId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "joinedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ListPlansItem": {
+        "required": [
+          "id",
+          "name",
+          "monthlyEmailQuota",
+          "maxSendRatePerMinute"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "monthlyEmailQuota": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "maxSendRatePerMinute": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ListTenantsItem": {
+        "required": [
+          "id",
+          "name",
+          "status",
+          "planName",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "planName": {
             "type": "string"
           },
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "LoginRequest": {
+        "required": [
+          "email",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
           },
-          "processedAt": {
-            "type": [
-              "null",
-              "string"
-            ],
+          "password": {
+            "type": "string"
+          }
+        }
+      },
+      "LookupInvitationRequest": {
+        "required": [
+          "token"
+        ],
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          }
+        }
+      },
+      "LookupInvitationResponse": {
+        "required": [
+          "tenantName",
+          "email",
+          "role",
+          "status",
+          "accountExists"
+        ],
+        "type": "object",
+        "properties": {
+          "tenantName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "accountExists": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ResetPasswordRequest": {
+        "required": [
+          "userId",
+          "token",
+          "newPassword"
+        ],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "token": {
+            "type": "string"
+          },
+          "newPassword": {
+            "type": "string"
+          }
+        }
+      },
+      "SessionImpersonation": {
+        "required": [
+          "tenantId",
+          "tenantName",
+          "expiresAt"
+        ],
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tenantName": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
             "format": "date-time"
           }
         }
       },
-      "ProblemDetails": {
+      "SessionMembership": {
+        "required": [
+          "tenantId",
+          "tenantName",
+          "role"
+        ],
         "type": "object",
         "properties": {
-          "type": {
-            "type": [
-              "null",
-              "string"
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tenantName": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        }
+      },
+      "SessionResponse": {
+        "required": [
+          "isAuthenticated",
+          "setupRequired",
+          "user",
+          "tenant",
+          "permissions",
+          "memberships",
+          "impersonation"
+        ],
+        "type": "object",
+        "properties": {
+          "isAuthenticated": {
+            "type": "boolean"
+          },
+          "setupRequired": {
+            "type": "boolean"
+          },
+          "user": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SessionUser"
+              }
             ]
           },
-          "title": {
-            "type": [
-              "null",
-              "string"
+          "tenant": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SessionTenant"
+              }
             ]
           },
-          "status": {
-            "type": [
-              "null",
-              "integer"
-            ],
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "memberships": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SessionMembership"
+            }
+          },
+          "impersonation": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SessionImpersonation"
+              }
+            ]
+          }
+        }
+      },
+      "SessionTenant": {
+        "required": [
+          "id",
+          "name",
+          "role"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        }
+      },
+      "SessionUser": {
+        "required": [
+          "id",
+          "email",
+          "displayName",
+          "isPlatformAdmin"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "isPlatformAdmin": {
+            "type": "boolean"
+          }
+        }
+      },
+      "StartImpersonationRequest": {
+        "required": [
+          "tenantId",
+          "reason",
+          "durationMinutes"
+        ],
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "durationMinutes": {
+            "type": "integer",
             "format": "int32"
-          },
-          "detail": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "instance": {
-            "type": [
-              "null",
-              "string"
-            ]
+          }
+        }
+      },
+      "SwitchTenantRequest": {
+        "required": [
+          "tenantId"
+        ],
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
           }
         }
       }
@@ -335,7 +1295,10 @@
   },
   "tags": [
     {
-      "name": "Samples"
+      "name": "Identity"
+    },
+    {
+      "name": "Tenants"
     }
   ]
 }

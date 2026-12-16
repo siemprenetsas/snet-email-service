@@ -70,7 +70,8 @@ aspire destroy --environment local           # baja el despliegue local (borra v
 # Frontend (src/Web)
 npm run api:generate                         # tras cambiar endpoints (después de dotnet build)
 npm run typecheck && npm run lint && npm run format:check && npm test
-npm run test:e2e                             # contra aspire run; o con E2E_BASE_URL=http://localhost:8180 contra el compose
+npm run test:e2e                             # contra aspire run; o con E2E_BASE_URL=http://localhost:8180 contra el compose (ver skill e2e-tests: setup y límite de intentos)
+# En Git Bash, corre Vitest desde PowerShell o con la unidad en mayúscula (C:\...): con "c:\" carga dos copias de vitest
 ```
 
 ## Índice de skills (`.claude/skills/`)

@@ -11,15 +11,16 @@ description: Los cuatro tipos de auditoría (cambios de entidades, eventos de se
 - Endpoints de API pública o tools MCP.
 
 ## Reglas
-1. **Cambios de entidades**: automáticos para entidades `IAuditable` vía `AuditTrailInterceptor` (valores antes/después en JSON). Marca campos sensibles con `[AuditIgnore]` para excluirlos.
+1. **Cambios de entidades**: automáticos para entidades `IAuditable` vía `AuditTrailInterceptor` (acción `entity.<entidad>.created|updated|deleted`, valores antes/después en JSON). Marca campos sensibles con `[AuditIgnore]` (hashes de tokens, códigos) para excluirlos. `User` no es `IAuditable`: sus cambios se auditan como eventos de seguridad.
 2. **Acciones de negocio**: explícitas en el handler con `audit.RecordBusiness("<module>.<entity>.<verbo>", nameof(Entity), id, data)`.
-3. **Eventos de seguridad**: `audit.RecordSecurity("security.<área>.<verbo>", data)`: login ok/fallido, logout, cambio de rol o membresía, creación/revocación de API key, inicio/fin de suplantación.
+3. **Eventos de seguridad**: `audit.RecordSecurity("security.<área>.<verbo>", data, userId?, tenantId?)` (los dos últimos cuando aún no hay sesión, p. ej. login fallido): login ok/fallido/bloqueado, logout, setup, contraseña (solicitud, restablecimiento, cambio), cambio de tenant, cambio de rol o membresía, invitaciones, creación/revocación de API key, inicio/fin de suplantación.
 4. **Uso de API pública y MCP**: middleware que registra endpoint/tool, resultado, IP y duración; se encola en lote vía Wolverine a la tabla particionada `api_request_log`.
 5. Todo registro incluye `TenantId`, `UserId`, `ImpersonatorId`, `CorrelationId` (trace id de OpenTelemetry), IP y fecha; los completa `IAuditLog` desde `ITenantContext`.
 6. Auditoría de negocio, seguridad y cambios se guarda en la **misma transacción** (`IDbContextOutbox<AppDbContext>.SaveChangesAndFlushMessagesAsync` del handler, ver `use-cases`).
 7. Operaciones masivas (`ExecuteUpdateAsync`/`ExecuteDeleteAsync`) no pasan por el interceptor: registra una acción de negocio con el alcance.
 8. Los registros de auditoría son de solo inserción; nadie los edita ni borra salvo la retención por particiones.
 9. `data` contiene IDs y valores no sensibles; nunca contraseñas, tokens, API keys ni contenido personal completo.
+10. Tabla `audit_entries` **particionada por mes** (`PARTITION BY RANGE (occurred_at)`, PK `(id, occurred_at)`, partición `DEFAULT` de respaldo), creada con SQL en la migración y fuera del modelo de migraciones (`ExcludeFromMigrations`). `AuditPartitions.EnsureAsync` crea el mes actual y los 3 siguientes: lo corren el MigrationService (`IDatabaseInitializer`) y el mensaje recurrente diario `DailyMaintenance` del Worker. La retención con `DROP` de particiones llega en F8.
 
 ## Ejemplo
 ```csharp

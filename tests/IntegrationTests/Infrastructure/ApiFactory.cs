@@ -1,3 +1,4 @@
+using Core.Infrastructure.Email;
 using Core.Infrastructure.Messaging;
 using Core.Infrastructure.Persistence;
 using JasperFx.Resources;
@@ -32,19 +33,32 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
+        // La cookie de sesión es siempre Secure: los clientes de prueba hablan HTTPS para que el CookieContainer
+        // la reenvíe (TestServer simula el esquema).
+        ClientOptions.BaseAddress = new Uri("https://localhost");
+
         await _postgres.StartAsync();
 
         // La Api lee la cadena al construirse (Program.cs), antes de que apliquen los overrides del factory.
         Environment.SetEnvironmentVariable($"ConnectionStrings__{PersistenceExtensions.DatabaseName}", ConnectionString);
-        Environment.SetEnvironmentVariable("Samples__Enabled", "true");
+
+        // Límite alto: los tests inician muchas sesiones desde la misma IP. El test de rate limiting usa un host
+        // derivado con un límite bajo.
+        Environment.SetEnvironmentVariable("RateLimiting__Auth__PermitLimit", "100000");
 
         await using (var db = CreateDbContext())
         {
             await db.Database.MigrateAsync();
         }
 
-        // Arranca el host (provisiona Wolverine) y prepara la limpieza entre tests.
-        _ = Services;
+        // Arranca el host (provisiona Wolverine) y ejecuta las tareas del MigrationService (planes, particiones).
+        await using (var scope = Services.CreateAsyncScope())
+        {
+            foreach (IDatabaseInitializer initializer in scope.ServiceProvider.GetServices<IDatabaseInitializer>())
+            {
+                await initializer.InitializeAsync(CancellationToken.None);
+            }
+        }
 
         await using var connection = new NpgsqlConnection(ConnectionString);
         await connection.OpenAsync();
@@ -52,23 +66,32 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         {
             DbAdapter = DbAdapter.Postgres,
             SchemasToInclude = ["public"],
-            TablesToIgnore = ["__EFMigrationsHistory"],
+
+            // Datos de referencia sembrados una vez (planes) y claves de Data Protection en memoria del host.
+            TablesToIgnore = ["__EFMigrationsHistory", "plans", "data_protection_keys"],
         });
     }
+
+    // Correos que el Worker (escuchando en este host) habría enviado.
+    public FakeEmailSender Emails { get; } = new();
 
     public async Task ResetStateAsync()
     {
         await using var connection = new NpgsqlConnection(ConnectionString);
         await connection.OpenAsync();
         await _respawner!.ResetAsync(connection);
+        Emails.Clear();
     }
 
-    // Contexto nuevo e independiente de la petición, para verificar efectos en la base.
-    public AppDbContext CreateDbContext() =>
-        new(new DbContextOptionsBuilder<AppDbContext>()
-            .UseNpgsql(ConnectionString)
-            .UseSnakeCaseNamingConvention()
-            .Options);
+    // Contexto nuevo e independiente de la petición, para verificar efectos en la base. Con `tenantId` aplica el
+    // filtro de ese tenant; sin él, las entidades de tenant solo se ven con IgnoreQueryFilters.
+    public AppDbContext CreateDbContext(Guid? tenantId = null) =>
+        new(
+            new DbContextOptionsBuilder<AppDbContext>()
+                .UseNpgsql(ConnectionString)
+                .UseSnakeCaseNamingConvention()
+                .Options,
+            new FixedTenantContext(tenantId));
 
     public override async ValueTask DisposeAsync()
     {
@@ -82,6 +105,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         {
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(Clock);
+
+            // El host de tests también procesa la cola del Worker: los correos se capturan en memoria.
+            services.RemoveAll<IEmailSender>();
+            services.AddSingleton<IEmailSender>(Emails);
 
             // En producción lo provisiona el MigrationService; aquí lo hace el propio host al arrancar.
             services.AddResourceSetupOnStartup();

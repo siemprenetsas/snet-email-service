@@ -40,6 +40,21 @@ describe('customFetch', () => {
   })
 })
 
+describe('customFetch sin cuerpo', () => {
+  it('devuelve undefined en respuestas 202 sin cuerpo', async () => {
+    server.use(
+      http.post(
+        '*/api/v1/items',
+        () => new HttpResponse(null, { status: 202 }),
+      ),
+    )
+
+    await expect(
+      customFetch('http://localhost/api/v1/items', { method: 'POST' }),
+    ).resolves.toBeUndefined()
+  })
+})
+
 describe('toFieldErrors', () => {
   it('mapea los errores del backend a campos en camelCase', () => {
     const error = new ApiError(400, {

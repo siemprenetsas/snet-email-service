@@ -22,6 +22,7 @@ description: Envío de correos por la abstracción multi-proveedor IEmailSender 
 9. Rate limit por proveedor con Wolverine: `RateLimit` por tipo de mensaje + `MaximumParallelMessages` en la cola de envío. Los límites vienen de configuración.
 10. Reintentos por tipo de error: transitorio (throttling, timeout, 5xx) → `RetryWithCooldown` y `ScheduleRetry`; permanente (dirección inválida, remitente no verificado) → marcar `Rejected` sin reintentar.
 11. Registra `IAuditLog.RecordBusiness("sending.email.sent", ...)` solo en transaccionales; las campañas se auditan a nivel campaña (ver `auditing`).
+12. **Correos del sistema** (invitaciones, restablecer contraseña): el caso de uso publica por el outbox `SendSystemEmail` (Core.Infrastructure.Email) y el Worker lo envía con `IEmailSender`, con reintentos para errores transitorios del SMTP. No pasan por `EmailMessage`, supresiones ni cuotas del tenant. Las plantillas van en código con HTML codificado (`IdentityEmails`) hasta que lleguen las plantillas Liquid (F3). Los enlaces usan `App:PublicBaseUrl` (`AppUrlOptions.Link`) y llevan los tokens en el fragmento (`#token=...`).
 
 ## Ejemplo
 ```csharp

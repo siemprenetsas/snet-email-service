@@ -30,20 +30,36 @@ export async function customFetch<T>(
 ): Promise<T> {
   const response = await fetch(url, { ...options, credentials: 'include' })
 
-  if (response.status === 401) {
-    const returnUrl = encodeURIComponent(window.location.pathname)
-    window.location.assign(`/login?returnUrl=${returnUrl}`)
+  // Sesión vencida en una pantalla privada: al login, volviendo luego a donde estaba. En las pantallas sin
+  // sesión el 401 es una respuesta esperada (credenciales incorrectas) y lo maneja el formulario.
+  if (response.status === 401 && !isPublicPath(window.location.pathname)) {
+    const redirect = encodeURIComponent(
+      window.location.pathname + window.location.search,
+    )
+    window.location.assign(`/login?redirect=${redirect}`)
   }
 
   if (!response.ok) {
     throw new ApiError(response.status, await readProblem(response))
   }
 
-  if (response.status === 204 || response.status === 205) {
-    return undefined as T
-  }
+  // 202 Accepted y otros éxitos sin cuerpo (no solo 204/205) devuelven undefined.
+  const body = await response.text()
+  return (body.length > 0 ? JSON.parse(body) : undefined) as T
+}
 
-  return (await response.json()) as T
+const publicPaths = [
+  '/login',
+  '/setup',
+  '/forgot-password',
+  '/reset-password',
+  '/invitations/',
+]
+
+function isPublicPath(pathname: string): boolean {
+  return publicPaths.some(
+    (path) => pathname === path || pathname.startsWith(path),
+  )
 }
 
 async function readProblem(response: Response): Promise<ProblemDetails> {

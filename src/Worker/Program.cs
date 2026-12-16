@@ -1,6 +1,9 @@
+using Core.Infrastructure.Email;
 using Core.Infrastructure.Messaging;
 using Core.Infrastructure.Persistence;
-using Core.Modules.Samples;
+using Core.Modules.Audit;
+using Core.Modules.Identity;
+using Core.Modules.Tenants;
 using Core.Shared;
 using JasperFx;
 
@@ -9,9 +12,12 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
 builder.AddPersistence();
+builder.AddEmail();
 builder.AddMessaging(MessagingRole.Worker);
 builder.AddModules(
-    new SamplesModule());
+    new AuditModule(),
+    new TenantsModule(),
+    new IdentityModule());
 
 var app = builder.Build();
 

@@ -4,7 +4,7 @@ import { Outlet, createRootRouteWithContext } from '@tanstack/react-router'
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
 import { NotFoundPage } from '@/components/not-found-page'
 
-// En F1 el contexto agrega `auth` (sesión y permisos) para las guardas de `_app` (skill `routing`).
+// `_app` agrega `auth` (la sesión: usuario, tenant activo y permisos) para las rutas privadas (skill `routing`).
 export type RouterContext = {
   queryClient: QueryClient
 }

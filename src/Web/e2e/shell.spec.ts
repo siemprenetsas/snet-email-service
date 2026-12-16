@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { login, superAdmin } from './support/platform'
 
 test.use({ colorScheme: 'light' })
 
@@ -8,12 +9,10 @@ test('una ruta desconocida muestra la página 404', async ({ page }) => {
   await expect(
     page.getByRole('heading', { name: 'Página no encontrada' }),
   ).toBeVisible()
-  await page.getByRole('link', { name: 'Volver al inicio' }).click()
-  await expect(page.getByRole('heading', { name: 'Inicio' })).toBeVisible()
 })
 
 test('el usuario alterna entre tema claro y oscuro', async ({ page }) => {
-  await page.goto('/')
+  await login(page, superAdmin.email, superAdmin.password)
   const html = page.locator('html')
 
   await page.getByRole('button', { name: 'Usar tema oscuro' }).click()

@@ -4,9 +4,8 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace Core.Infrastructure.Persistence;
 
-// Llena las fechas de IAuditable al guardar, con TimeProvider (UTC). El autor queda en null hasta F1,
-// cuando se obtiene del ITenantContext.
-internal sealed class AuditableInterceptor(TimeProvider clock) : SaveChangesInterceptor
+// Llena fechas y autor de IAuditable al guardar: hora de TimeProvider (UTC) y usuario de ITenantContext.
+internal sealed class AuditableInterceptor(TimeProvider clock, ITenantContext tenantContext) : SaveChangesInterceptor
 {
     public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
     {
@@ -31,15 +30,16 @@ internal sealed class AuditableInterceptor(TimeProvider clock) : SaveChangesInte
         }
 
         DateTimeOffset now = clock.GetUtcNow();
+        Guid? userId = tenantContext.UserId;
         foreach (var entry in context.ChangeTracker.Entries<IAuditable>())
         {
             if (entry.State == EntityState.Added)
             {
-                entry.Entity.SetCreated(now, null);
+                entry.Entity.SetCreated(now, userId);
             }
             else if (entry.State == EntityState.Modified)
             {
-                entry.Entity.SetUpdated(now, null);
+                entry.Entity.SetUpdated(now, userId);
             }
         }
     }

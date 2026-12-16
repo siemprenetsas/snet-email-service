@@ -1,1 +1,2 @@
-export * from './samples/samples';
+export * from './identity/identity';
+export * from './tenants/tenants';

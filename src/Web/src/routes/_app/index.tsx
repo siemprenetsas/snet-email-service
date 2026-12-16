@@ -1,21 +1,25 @@
-import { Link, createFileRoute } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 import { PageHeader } from '@/components/page-header'
-import { Button } from '@/components/ui/button'
+import { useSession } from '@/modules/identity'
 
 export const Route = createFileRoute('/_app/')({
   component: HomePage,
 })
 
 function HomePage() {
+  const session = useSession()
+  const where = session.impersonation?.tenantName ?? session.tenant?.name
+
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Inicio"
-        description="Plataforma de envío de email. Las funciones llegan fase a fase."
+        title={`Hola, ${session.user?.displayName ?? ''}`}
+        description={
+          where
+            ? `Estás trabajando en ${where}. Las funciones de envío llegan fase a fase.`
+            : 'Administras la plataforma. Desde Tenants creas organizaciones e invitas a su administrador.'
+        }
       />
-      <Button asChild variant="outline">
-        <Link to="/samples/notes">Ver las notas de ejemplo</Link>
-      </Button>
     </div>
   )
 }
