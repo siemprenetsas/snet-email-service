@@ -307,3 +307,48 @@ export const PreviewTemplateSourceResponse = zod.object({
 }))
 })
 
+/**
+ * @summary Sube una imagen para las plantillas
+ */
+export const UploadTemplateAssetBody = zod.object({
+  "file": zod.instanceof(Blob)
+})
+
+export const UploadTemplateAssetResponse = zod.object({
+  "id": zod.uuid(),
+  "url": zod.string(),
+  "fileName": zod.string(),
+  "contentType": zod.string(),
+  "size": zod.int(),
+  "createdAt": zod.iso.datetime({"offset":true})
+})
+
+/**
+ * @summary Lista las imágenes de las plantillas
+ */
+export const ListTemplateAssetsQueryParams = zod.object({
+  "cursor": zod.uuid().optional(),
+  "pageSize": zod.int().optional()
+})
+
+export const ListTemplateAssetsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.uuid(),
+  "url": zod.string(),
+  "fileName": zod.string(),
+  "contentType": zod.string(),
+  "size": zod.int(),
+  "createdAt": zod.iso.datetime({"offset":true})
+})),
+  "nextCursor": zod.uuid().nullable()
+})
+
+/**
+ * @summary Quita una imagen de la biblioteca
+ */
+export const ArchiveTemplateAssetParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const ArchiveTemplateAssetResponse = zod.void()
+

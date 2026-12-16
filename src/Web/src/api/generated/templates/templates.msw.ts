@@ -17,6 +17,7 @@ import type {
 import type {
   CreateTemplateRequest,
   CreateTemplateResponse,
+  CursorPageOfListTemplateAssetsItem,
   CursorPageOfListTemplateVersionsItem,
   CursorPageOfListTemplatesItem,
   DiscardTemplateDraftResponse,
@@ -30,7 +31,9 @@ import type {
   RestoreTemplateVersionResponse,
   TemplatePreview,
   UpdateTemplateRequest,
-  UpdateTemplateResponse
+  UpdateTemplateResponse,
+  UploadTemplateAssetBody,
+  UploadTemplateAssetResponse
 } from '../model';
 
 import {
@@ -38,16 +41,18 @@ import {
   getDiscardTemplateDraftResponseMock,
   getGetTemplateResponseMock,
   getGetTemplateVersionResponseMock,
+  getListTemplateAssetsResponseMock,
   getListTemplateVersionsResponseMock,
   getListTemplatesResponseMock,
   getPreviewTemplateSourceResponseMock,
   getPublishTemplateResponseMock,
   getRenderTemplatePreviewResponseMock,
   getRestoreTemplateVersionResponseMock,
-  getUpdateTemplateResponseMock
+  getUpdateTemplateResponseMock,
+  getUploadTemplateAssetResponseMock
 } from './templates.faker';
 
-export { getListTemplatesResponseMock, getCreateTemplateResponseMock, getGetTemplateResponseMock, getUpdateTemplateResponseMock, getPublishTemplateResponseMock, getDiscardTemplateDraftResponseMock, getListTemplateVersionsResponseMock, getGetTemplateVersionResponseMock, getRestoreTemplateVersionResponseMock, getRenderTemplatePreviewResponseMock, getPreviewTemplateSourceResponseMock } from './templates.faker';
+export { getListTemplatesResponseMock, getCreateTemplateResponseMock, getGetTemplateResponseMock, getUpdateTemplateResponseMock, getPublishTemplateResponseMock, getDiscardTemplateDraftResponseMock, getListTemplateVersionsResponseMock, getGetTemplateVersionResponseMock, getRestoreTemplateVersionResponseMock, getRenderTemplatePreviewResponseMock, getPreviewTemplateSourceResponseMock, getUploadTemplateAssetResponseMock, getListTemplateAssetsResponseMock } from './templates.faker';
 
 
 export const getListTemplatesMockHandler = (overrideResponse?: CursorPageOfListTemplatesItem | ((info: Parameters<HttpResponseResolver>[0]) => Promise<CursorPageOfListTemplatesItem> | CursorPageOfListTemplatesItem), options?: RequestHandlerOptions) => {
@@ -201,6 +206,40 @@ export const getPreviewTemplateSourceMockHandler = (overrideResponse?: TemplateP
       })
   }, options)
 }
+
+export const getUploadTemplateAssetMockHandler = (overrideResponse?: UploadTemplateAssetResponse | ((info: Parameters<HttpResponseResolver<PathParams, UploadTemplateAssetBody>>[0]) => Promise<UploadTemplateAssetResponse> | UploadTemplateAssetResponse), options?: RequestHandlerOptions) => {
+  return http.post<PathParams, UploadTemplateAssetBody>('*/api/v1/templates/assets', async (info: Parameters<HttpResponseResolver<PathParams, UploadTemplateAssetBody>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getUploadTemplateAssetResponseMock(),
+      { status: 201
+      })
+  }, options)
+}
+
+export const getListTemplateAssetsMockHandler = (overrideResponse?: CursorPageOfListTemplateAssetsItem | ((info: Parameters<HttpResponseResolver>[0]) => Promise<CursorPageOfListTemplateAssetsItem> | CursorPageOfListTemplateAssetsItem), options?: RequestHandlerOptions) => {
+  return http.get('*/api/v1/templates/assets', async (info: Parameters<HttpResponseResolver>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getListTemplateAssetsResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getArchiveTemplateAssetMockHandler = (overrideResponse?: void | ((info: Parameters<HttpResponseResolver<{ id: string }>>[0]) => Promise<void> | void), options?: RequestHandlerOptions) => {
+  return http.delete<{ id: string }>('*/api/v1/templates/assets/:id', async (info: Parameters<HttpResponseResolver<{ id: string }>>[0]) => {
+  if (typeof overrideResponse === 'function') {await overrideResponse(info); }
+
+    return new HttpResponse(null,
+      { status: 204
+      })
+  }, options)
+}
 export const getTemplatesMock = () => [
   getListTemplatesMockHandler(),
   getCreateTemplateMockHandler(),
@@ -214,5 +253,8 @@ export const getTemplatesMock = () => [
   getArchiveTemplateMockHandler(),
   getUnarchiveTemplateMockHandler(),
   getRenderTemplatePreviewMockHandler(),
-  getPreviewTemplateSourceMockHandler()
+  getPreviewTemplateSourceMockHandler(),
+  getUploadTemplateAssetMockHandler(),
+  getListTemplateAssetsMockHandler(),
+  getArchiveTemplateAssetMockHandler()
 ]

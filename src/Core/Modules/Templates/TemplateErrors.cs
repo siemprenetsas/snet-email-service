@@ -43,6 +43,21 @@ internal static class TemplateErrors
     public static readonly Error VersionNotPublished =
         Error.Conflict("templates.version.not_published", "Solo se pueden restaurar versiones publicadas.");
 
+    public static readonly Error AssetNotFound =
+        Error.NotFound("templates.asset.not_found", "La imagen no existe.");
+
+    public static readonly Error AssetRequired =
+        Error.Validation("templates.asset.required", "Selecciona una imagen.");
+
+    public static readonly Error AssetUnsupported =
+        Error.Validation("templates.asset.unsupported_type", "Solo se admiten imágenes PNG, JPEG, GIF o WebP.");
+
+    public static readonly Error AssetQuotaExceeded =
+        Error.Validation("templates.asset.quota_exceeded", "Se alcanzó el espacio para imágenes del tenant. Archiva o reutiliza imágenes.");
+
+    public static Error AssetTooLarge(long maxBytes) =>
+        Error.Validation("templates.asset.too_large", $"La imagen supera el máximo de {maxBytes / 1024 / 1024.0:0.#} MB.");
+
     public static Error RenderFailed(string detail) =>
         Error.Validation("templates.render.failed", $"No se pudo renderizar la plantilla: {detail}");
 

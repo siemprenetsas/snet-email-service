@@ -14,6 +14,7 @@ import {
 } from '../model';
 import type {
   CreateTemplateResponse,
+  CursorPageOfListTemplateAssetsItem,
   CursorPageOfListTemplateVersionsItem,
   CursorPageOfListTemplatesItem,
   DiscardTemplateDraftResponse,
@@ -22,7 +23,8 @@ import type {
   PublishTemplateResponse,
   RestoreTemplateVersionResponse,
   TemplatePreview,
-  UpdateTemplateResponse
+  UpdateTemplateResponse,
+  UploadTemplateAssetResponse
 } from '../model';
 
 
@@ -49,4 +51,8 @@ export const getRestoreTemplateVersionResponseMock = (overrideResponse: Partial<
 export const getRenderTemplatePreviewResponseMock = (overrideResponse: Partial<Extract<TemplatePreview, object>> = {}): TemplatePreview => ({subject: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), html: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), text: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), diagnostics: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({severity: faker.helpers.arrayElement(Object.values(DiagnosticSeverity)), part: faker.helpers.arrayElement(Object.values(TemplatePart)), code: faker.string.alpha({length: {min: 10, max: 20}}), message: faker.string.alpha({length: {min: 10, max: 20}}), line: faker.helpers.arrayElement([faker.number.int(), null]), column: faker.helpers.arrayElement([faker.number.int(), null])})), ...overrideResponse})
 
 export const getPreviewTemplateSourceResponseMock = (overrideResponse: Partial<Extract<TemplatePreview, object>> = {}): TemplatePreview => ({subject: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), html: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), text: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}), null]), diagnostics: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({severity: faker.helpers.arrayElement(Object.values(DiagnosticSeverity)), part: faker.helpers.arrayElement(Object.values(TemplatePart)), code: faker.string.alpha({length: {min: 10, max: 20}}), message: faker.string.alpha({length: {min: 10, max: 20}}), line: faker.helpers.arrayElement([faker.number.int(), null]), column: faker.helpers.arrayElement([faker.number.int(), null])})), ...overrideResponse})
+
+export const getUploadTemplateAssetResponseMock = (overrideResponse: Partial<Extract<UploadTemplateAssetResponse, object>> = {}): UploadTemplateAssetResponse => ({id: faker.string.uuid(), url: faker.string.alpha({length: {min: 10, max: 20}}), fileName: faker.string.alpha({length: {min: 10, max: 20}}), contentType: faker.string.alpha({length: {min: 10, max: 20}}), size: faker.number.int(), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
+
+export const getListTemplateAssetsResponseMock = (overrideResponse: Partial<Extract<CursorPageOfListTemplateAssetsItem, object>> = {}): CursorPageOfListTemplateAssetsItem => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.string.uuid(), url: faker.string.alpha({length: {min: 10, max: 20}}), fileName: faker.string.alpha({length: {min: 10, max: 20}}), contentType: faker.string.alpha({length: {min: 10, max: 20}}), size: faker.number.int(), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})), nextCursor: faker.helpers.arrayElement([faker.string.uuid(), null]), ...overrideResponse})
 

@@ -30,6 +30,7 @@ import type {
 import type {
   CreateTemplateRequest,
   CreateTemplateResponse,
+  CursorPageOfListTemplateAssetsItem,
   CursorPageOfListTemplateVersionsItem,
   CursorPageOfListTemplatesItem,
   DiscardTemplateDraftParams,
@@ -37,6 +38,7 @@ import type {
   GetTemplateResponse,
   GetTemplateVersionResponse,
   HttpValidationProblemDetails,
+  ListTemplateAssetsParams,
   ListTemplateVersionsParams,
   ListTemplatesParams,
   PreviewTemplateSourceRequest,
@@ -47,7 +49,9 @@ import type {
   RestoreTemplateVersionResponse,
   TemplatePreview,
   UpdateTemplateRequest,
-  UpdateTemplateResponse
+  UpdateTemplateResponse,
+  UploadTemplateAssetBody,
+  UploadTemplateAssetResponse
 } from '../model';
 
 import { customFetch } from '../../http';
@@ -1409,4 +1413,311 @@ export const usePreviewTemplateSource = <TError = HttpValidationProblemDetails,
         TContext
       > => {
       return useMutation(getPreviewTemplateSourceMutationOptions(options), queryClient);
+    }
+    export const getUploadTemplateAssetUrl = () => {
+
+
+
+
+  return `/api/v1/templates/assets`
+}
+
+/**
+ * @summary Sube una imagen para las plantillas
+ */
+export const uploadTemplateAsset = async (uploadTemplateAssetBody: UploadTemplateAssetBody, options?: Parameters<typeof customFetch>[1]): Promise<UploadTemplateAssetResponse> => {
+    const formData = new FormData();
+formData.append(`file`, uploadTemplateAssetBody.file);
+
+  return customFetch<UploadTemplateAssetResponse>(getUploadTemplateAssetUrl(),
+  {
+    ...options,
+    method: 'POST'
+    ,
+    body: formData
+  }
+);}
+
+
+
+
+
+export const getUploadTemplateAssetMutationKey = () => ['uploadTemplateAsset'] as const;
+
+export const getUploadTemplateAssetMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadTemplateAsset>>, TError,UploadTemplateAssetMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof uploadTemplateAsset>>, TError,UploadTemplateAssetMutationVariables, TContext> => {
+
+const mutationKey = getUploadTemplateAssetMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof uploadTemplateAsset>>, UploadTemplateAssetMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  uploadTemplateAsset(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UploadTemplateAssetMutationResult = NonNullable<Awaited<ReturnType<typeof uploadTemplateAsset>>>
+    export type UploadTemplateAssetMutationBody = UploadTemplateAssetBody
+    export type UploadTemplateAssetMutationError = unknown
+    export type UploadTemplateAssetMutationVariables = {data: UploadTemplateAssetBody}
+
+    /** @summary Sube una imagen para las plantillas */
+export const useUploadTemplateAsset = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadTemplateAsset>>, TError,UploadTemplateAssetMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof uploadTemplateAsset>>,
+        TError,
+        UploadTemplateAssetMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUploadTemplateAssetMutationOptions(options), queryClient);
+    }
+    export const getListTemplateAssetsUrl = (params?: ListTemplateAssetsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/v1/templates/assets?${stringifiedParams}` : `/api/v1/templates/assets`
+}
+
+/**
+ * @summary Lista las imágenes de las plantillas
+ */
+export const listTemplateAssets = async (params?: ListTemplateAssetsParams, options?: Parameters<typeof customFetch>[1]): Promise<CursorPageOfListTemplateAssetsItem> => {
+
+  return customFetch<CursorPageOfListTemplateAssetsItem>(getListTemplateAssetsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListTemplateAssetsQueryKey = (params?: ListTemplateAssetsParams,) => {
+    const queryKey = [
+    `/api/v1/templates/assets`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof listTemplateAssets>>, HttpValidationProblemDetails>;
+    }
+
+
+export const getListTemplateAssetsQueryOptions = <TData = Awaited<ReturnType<typeof listTemplateAssets>>, TError = HttpValidationProblemDetails>(params?: ListTemplateAssetsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTemplateAssets>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListTemplateAssetsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTemplateAssets>>> = ({ signal }) => listTemplateAssets(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listTemplateAssets>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTemplateAssets>>, TError> }
+}
+
+export type ListTemplateAssetsQueryResult = NonNullable<Awaited<ReturnType<typeof listTemplateAssets>>>
+export type ListTemplateAssetsQueryError = HttpValidationProblemDetails
+
+
+/** @summary Lista las imágenes de las plantillas */
+export function useListTemplateAssets<TData = Awaited<ReturnType<typeof listTemplateAssets>>, TError = HttpValidationProblemDetails>(
+ params: undefined |  ListTemplateAssetsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTemplateAssets>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listTemplateAssets>>,
+          TError,
+          Awaited<ReturnType<typeof listTemplateAssets>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTemplateAssets>>, TError> }
+/** @summary Lista las imágenes de las plantillas */
+export function useListTemplateAssets<TData = Awaited<ReturnType<typeof listTemplateAssets>>, TError = HttpValidationProblemDetails>(
+ params?: ListTemplateAssetsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTemplateAssets>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listTemplateAssets>>,
+          TError,
+          Awaited<ReturnType<typeof listTemplateAssets>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTemplateAssets>>, TError> }
+/** @summary Lista las imágenes de las plantillas */
+export function useListTemplateAssets<TData = Awaited<ReturnType<typeof listTemplateAssets>>, TError = HttpValidationProblemDetails>(
+ params?: ListTemplateAssetsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTemplateAssets>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTemplateAssets>>, TError> }
+/** @summary Lista las imágenes de las plantillas */
+export function useListTemplateAssets<TData = Awaited<ReturnType<typeof listTemplateAssets>>, TError = HttpValidationProblemDetails>(
+ params?: ListTemplateAssetsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTemplateAssets>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTemplateAssets>>, TError> } {
+
+  const queryOptions = getListTemplateAssetsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTemplateAssets>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getListTemplateAssetsSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof listTemplateAssets>>, TError = HttpValidationProblemDetails>(params?: ListTemplateAssetsParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof listTemplateAssets>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListTemplateAssetsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTemplateAssets>>> = ({ signal }) => listTemplateAssets(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof listTemplateAssets>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTemplateAssets>>, TError> } & { throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type ListTemplateAssetsSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof listTemplateAssets>>>
+export type ListTemplateAssetsSuspenseQueryError = HttpValidationProblemDetails
+
+
+/** @summary Lista las imágenes de las plantillas */
+export function useListTemplateAssetsSuspense<TData = Awaited<ReturnType<typeof listTemplateAssets>>, TError = HttpValidationProblemDetails>(
+ params: undefined |  ListTemplateAssetsParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof listTemplateAssets>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTemplateAssets>>, TError> }
+/** @summary Lista las imágenes de las plantillas */
+export function useListTemplateAssetsSuspense<TData = Awaited<ReturnType<typeof listTemplateAssets>>, TError = HttpValidationProblemDetails>(
+ params?: ListTemplateAssetsParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof listTemplateAssets>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTemplateAssets>>, TError> }
+/** @summary Lista las imágenes de las plantillas */
+export function useListTemplateAssetsSuspense<TData = Awaited<ReturnType<typeof listTemplateAssets>>, TError = HttpValidationProblemDetails>(
+ params?: ListTemplateAssetsParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof listTemplateAssets>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTemplateAssets>>, TError> }
+/** @summary Lista las imágenes de las plantillas */
+export function useListTemplateAssetsSuspense<TData = Awaited<ReturnType<typeof listTemplateAssets>>, TError = HttpValidationProblemDetails>(
+ params?: ListTemplateAssetsParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof listTemplateAssets>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTemplateAssets>>, TError> } {
+
+  const queryOptions = getListTemplateAssetsSuspenseQueryOptions(params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listTemplateAssets>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getArchiveTemplateAssetUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/templates/assets/${id}`
+}
+
+/**
+ * @summary Quita una imagen de la biblioteca
+ */
+export const archiveTemplateAsset = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getArchiveTemplateAssetUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getArchiveTemplateAssetMutationKey = () => ['archiveTemplateAsset'] as const;
+
+export const getArchiveTemplateAssetMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof archiveTemplateAsset>>, TError,ArchiveTemplateAssetMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof archiveTemplateAsset>>, TError,ArchiveTemplateAssetMutationVariables, TContext> => {
+
+const mutationKey = getArchiveTemplateAssetMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof archiveTemplateAsset>>, ArchiveTemplateAssetMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  archiveTemplateAsset(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ArchiveTemplateAssetMutationResult = NonNullable<Awaited<ReturnType<typeof archiveTemplateAsset>>>
+
+    export type ArchiveTemplateAssetMutationError = unknown
+    export type ArchiveTemplateAssetMutationVariables = {id: string}
+
+    /** @summary Quita una imagen de la biblioteca */
+export const useArchiveTemplateAsset = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof archiveTemplateAsset>>, TError,ArchiveTemplateAssetMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof archiveTemplateAsset>>,
+        TError,
+        ArchiveTemplateAssetMutationVariables,
+        TContext
+      > => {
+      return useMutation(getArchiveTemplateAssetMutationOptions(options), queryClient);
     }

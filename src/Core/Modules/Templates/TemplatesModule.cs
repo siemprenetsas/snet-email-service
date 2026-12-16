@@ -14,6 +14,10 @@ internal sealed class TemplatesModule : IModule
 {
     public void AddServices(IServiceCollection services, IConfiguration configuration)
     {
+        services.AddOptions<TemplateAssetOptions>()
+            .BindConfiguration(TemplateAssetOptions.SectionName)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
         services.AddSingleton<TemplateEngine>();
         services.AddScoped<CompiledTemplateCache>();
         services.AddScoped<TemplatePreviewRenderer>();
@@ -32,6 +36,9 @@ internal sealed class TemplatesModule : IModule
         services.AddScoped<UnarchiveTemplate.Handler>();
         services.AddScoped<RenderTemplatePreview.Handler>();
         services.AddScoped<PreviewTemplateSource.Handler>();
+        services.AddScoped<UploadTemplateAsset.Handler>();
+        services.AddScoped<ListTemplateAssets.Handler>();
+        services.AddScoped<ArchiveTemplateAsset.Handler>();
     }
 
     public void MapEndpoints(IEndpointRouteBuilder app)
@@ -50,5 +57,8 @@ internal sealed class TemplatesModule : IModule
         UnarchiveTemplate.Map(group);
         RenderTemplatePreview.Map(group);
         PreviewTemplateSource.Map(group);
+        UploadTemplateAsset.Map(group);
+        ListTemplateAssets.Map(group);
+        ArchiveTemplateAsset.Map(group);
     }
 }
