@@ -258,3 +258,31 @@ Cada bloque compila y deja sus tests en verde. Los commits van por bloque en `de
 | 5 | Claves de Data Protection sin cifrar en reposo | Aceptado hasta F10 (certificado o KMS) |
 | 6 | IP real detrás de Traefik/Dokploy | `KnownNetworks` configurable; se revisa al activar staging |
 | 7 | Rate limit en memoria con varias réplicas | Hoy hay una sola réplica de Api; en F2 pasa a Redis junto con el de la API pública |
+
+## Desviaciones durante la implementación
+
+| Tema | Plan | Implementado | Motivo |
+|---|---|---|---|
+| CSRF | Protección automática de .NET 11 + filtro que aplica su veredicto | Middleware propio con Fetch Metadata (`CsrfProtectionMiddleware`): `Sec-Fetch-Site` debe ser `same-origin`/`none`; sin él, `Origin` debe coincidir con el host | El SDK 11.0.101 no trae la protección automática (verificado por reflexión). Equivale a la recomendación de OWASP y no necesita token en la SPA |
+| Sesión en el frontend | `GET /api/v1/identity/me` | `GET /api/v1/identity/session`: anónimo, devuelve también `setupRequired` | Un solo endpoint decide entre `/setup`, `/login` y la app |
+| Enlaces de correo | `/invitations/$token` | `/invitations/accept#token=...` y `/reset-password#user=...&token=...` | El fragmento no llega al servidor ni a sus logs; la SPA envía el token en el cuerpo de un POST |
+| Ubicación de `RolePermissions` | `Infrastructure/Auth` | `Core.Modules.Identity.RolePermissions` | Usa los `Contracts` de cada módulo; Infrastructure no puede depender de módulos (test de arquitectura) |
+| Tenant | `Slug` único | Sin slug; el nombre es único | Nada lo usa aún; se agrega cuando haya URLs o subdominios por tenant |
+| Propagación por el envelope | `TenantId` + `UserId` e `ImpersonatorId` como headers | Solo `TenantId` (outbox con `DbContextOutbox.TenantId` + `TenantContextMiddleware`) | Los handlers de F1 son de sistema; el usuario se agrega cuando un handler lo necesite para auditar |
+| Contexto de tenant en Wolverine | Inyección por constructor | `opts.ServiceLocationPolicy = AlwaysAllowed` | Los servicios de los módulos son internos y el contexto de tenant es una instancia con dos interfaces: el código generado los pide al contenedor del scope |
+| Identity | Store explícito | Además `AutoSaveChanges = false`: un handler hace una sola operación de `UserManager` que actualice al usuario | Dos operaciones seguidas rompían el `ConcurrencyStamp` (caso `ResetPassword`) |
+| Data Protection | Claves en PostgreSQL para todos los hosts | Api y Worker en PostgreSQL; MigrationService en memoria (`AddPersistence(persistDataProtectionKeys: false)`) | El MigrationService no emite cookies ni tokens y arranca antes de que exista la tabla (error en el primer despliegue) |
+| Forwarded headers en el compose | `ForwardedHeaders__KnownNetworks` con la red de Docker | Configurable (`ForwardedHeaders:KnownNetworks`), sin valor en el compose | En local no hay proxy delante de la Api; se define al activar staging detrás de Traefik (riesgo 6) |
+| `IIdentityApi` | Contrato público de Identity | No se creó | Ningún otro módulo lo necesita todavía |
+| Mailpit | Puerto dinámico en `aspire run` | Puerto fijo `8025` también en `aspire run` (`WithHttpHostPort`) | Los E2E leen los correos por la API de Mailpit en la misma URL en ambos entornos |
+| E2E | Sesión por rol con `storageState` | `global-setup` completa `/setup`; cada test crea su tenant y sus usuarios por la UI | Los usuarios nacen de invitaciones; así cada test es independiente y repetible sobre una base persistente |
+| Límite de intentos en E2E | — | El despliegue de los E2E sube `auth-rate-limit` a 1000 (CI: `Parameters__auth-rate-limit`) | Todas las pruebas salen de la misma IP; el valor por defecto (20/min) se mantiene |
+| MFA | F9 o F10 | F10 (Seguridad), adelantable a F9 | Se agrupa con el resto del endurecimiento previo a producción |
+
+## Hallazgos corregidos durante la verificación
+
+- `customFetch` fallaba con respuestas `202` sin cuerpo (`ForgotPassword`): ahora cualquier éxito sin cuerpo devuelve `undefined` (test en `http.test.ts` y `forgot-password-form.test.tsx`).
+- El primer despliegue registraba errores de `data_protection_keys` en el MigrationService (ver Data Protection).
+- `security-audit` (Media): la cookie usaba `SecurePolicy = SameAsRequest`; detrás del proxy TLS, sin confiar en `X-Forwarded-Proto`, habría salido sin `Secure`. Ahora es `Always` (los navegadores la aceptan en `http://localhost`) y los clientes de los tests de integración usan `https://localhost` (`Login_IssuesAnHttpOnlySecureLaxCookie`).
+- `security-audit` (Media): `safeRedirect` aceptaba `/` + tab + `/sitio`, que el navegador convierte en `//sitio` (redirección abierta tras el login). Ahora rechaza `\` y caracteres de control (tests en `permissions.test.ts`).
+- `security-audit` (Media, pendiente de staging): sin `ForwardedHeaders:KnownNetworks`, detrás de Traefik todas las peticiones comparten la IP del proxy y el límite de intentos sería global (un atacante bloquearía el login de todos). Se configura al activar staging (riesgo 6).

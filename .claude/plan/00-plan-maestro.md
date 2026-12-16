@@ -167,14 +167,14 @@ flowchart TD
 
 | Área | Entregables |
 |---|---|
-| Tenants | Entidad Tenant con plan y límites básicos (cuotas y tasa de envío como datos). Creación de tenants por el SuperAdmin; onboarding del primer Admin |
+| Tenants | Entidad Tenant con plan y límites básicos (cuotas y tasa de envío como datos). Creación de tenants por el SuperAdmin; onboarding del primer Admin; primer SuperAdmin por `/setup` con código de un solo uso del log de migraciones |
 | Identity | ASP.NET Core Identity (cookies), login/logout, recuperación de contraseña, invitaciones, membresías en varios tenants, cambio de tenant activo (claim) |
 | Autorización | Constantes de permisos por módulo, roles fijos Admin/Editor/Viewer → permisos, policy provider dinámico, `RequirePermission`, rol de plataforma SuperAdmin |
 | Multi-tenancy | `ITenantContext`, `ITenantOwned`, filtro global, interceptor de TenantId, propagación del tenant a los mensajes de Wolverine, tests de aislamiento |
 | Suplantación | Modo suplantación del SuperAdmin: motivo obligatorio, tiempo limitado, claims `impersonator_id`, banner en la UI |
-| Auditoría núcleo | `IAuditLog` (negocio y seguridad), interceptor de cambios de entidades con valores antes y después, exclusión de campos sensibles, eventos de seguridad de todo F1 |
+| Auditoría núcleo | `IAuditLog` (negocio y seguridad), interceptor de cambios de entidades con valores antes y después, exclusión de campos sensibles, eventos de seguridad de todo F1. `audit_entries` **particionada** por mes + job recurrente de particiones (adelantado de F2) |
 | Correo del sistema | `IEmailSender` (abstracción) + `SmtpEmailSender` → Mailpit, para invitaciones y recuperación de contraseña |
-| Frontend | Login, recuperación de contraseña, aceptar invitación, selector de tenant, gestión de miembros y roles, contexto `auth` del router, `usePermission`/`<Can>`, banner de suplantación |
+| Frontend | Setup, login, recuperación de contraseña, aceptar invitación, selector de tenant, gestión de miembros y roles, contexto `auth` del router, `usePermission`/`<Can>`, banner de suplantación, pantalla mínima de plataforma (lista de tenants y "crear tenant + invitar Admin") |
 | Tests | Matriz de permisos (403), aislamiento entre tenants (404), tests de arquitectura de convenciones (todo endpoint con permiso) |
 
 ---
@@ -187,7 +187,7 @@ flowchart TD
 |---|---|
 | API keys | Crear, listar y revocar API keys por tenant, con permisos propios; almacenamiento con hash, comparación en tiempo constante; auditoría de seguridad |
 | API pública | Convenciones de `/api/v1` para integraciones: `Idempotency-Key` (Redis), rate limiting por API key, documentación OpenAPI pública |
-| Auditoría de uso | Middleware que registra el uso de la API pública y de MCP → mensajes en lote → tabla `api_request_log` **particionada** + job recurrente de particiones y retención (primera tabla particionada) |
+| Auditoría de uso | Middleware que registra el uso de la API pública y de MCP → mensajes en lote → tabla `api_request_log` **particionada** (reutiliza el job de particiones de F1) |
 | OAuth 2.1 | OpenIddict sobre Identity: authorization code + PKCE, `iss` (RFC 9207), **CIMD propio** (con protección SSRF), scopes `mcp:read/write/send`, pantallas de login, selección de tenant y consentimiento |
 | MCP base | `/mcp` stateless, autenticación (OAuth y API key), `[Authorize(Policy)]` en tools, permisos efectivos = permisos del usuario ∩ scopes, helper de confirmación MRTR, store de Tasks en PostgreSQL, harness de tests con `McpClient` |
 | Caché | HybridCache + Redis configurado (claves por tenant) |
@@ -274,7 +274,7 @@ flowchart TD
 
 | Área | Entregables |
 |---|---|
-| Tenants | Alta, suspensión y reactivación de tenants; vista de uso por tenant |
+| Tenants | Suspensión y reactivación de tenants (el alta llegó en F1); vista de uso por tenant |
 | Planes y cuotas | CRUD de planes y asignación a tenants; las cuotas se aplican en F4/F7 |
 | Suplantación | UI para iniciar y terminar la suplantación (motivo, duración) e historial |
 | Auditoría global | Visor de auditoría transversal a todos los tenants |
@@ -286,7 +286,7 @@ flowchart TD
 
 | Área | Entregables |
 |---|---|
-| Seguridad | `security-audit` completa del código, revisión de headers y CSP, contenedores sin root, rotación de secretos |
+| Seguridad | `security-audit` completa del código, revisión de headers y CSP, contenedores sin root, rotación de secretos, cifrado en reposo de las claves de Data Protection, MFA (TOTP) para cuentas de plataforma y tenants (diferido de F1; si se requiere antes, se adelanta a F9) |
 | Rendimiento | Prueba de carga del envío masivo (fan-out, rate limit, colas), índices y consultas, tamaño de lotes |
 | Infraestructura | Producción en Dokploy: PostgreSQL y Redis gestionados, backups y restauración probada, salida de SES sandbox, recursos SNS/SQS/S3 y configuration sets |
 | Observabilidad | Exportación OTLP a un backend de producción, alertas (colas, errores, reputación) |
@@ -304,7 +304,7 @@ Cada decisión de la sesión de definición, con la fase en que se implementa:
 | Wolverine: outbox, colas, reintentos, programación, rate limit | F0 (base), F4, F7 |
 | PostgreSQL + EF Core, snake_case, `xmin`, Guid v7 | F0 |
 | MigrationService | F0 (ya existe) |
-| Particiones mensuales + retención | F2 (primera), F4, F5, F8 |
+| Particiones mensuales + retención | F1 (primera: auditoría), F2, F4, F5, F8 |
 | Multi-tenant BD compartida + tests de aislamiento | F1 → todas |
 | SuperAdmin + suplantación auditada | F1 (backend), F9 (consola) |
 | Roles fijos + permisos, membresías en varios tenants | F1 |

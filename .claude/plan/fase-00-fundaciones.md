@@ -25,7 +25,7 @@ Todavía no hay:
 | Slice de validación | Módulo temporal **Samples** (entidad `Note`). Endpoints `AllowAnonymous` activos solo con `Samples:Enabled=true` (dev, CI, staging). Se elimina al cerrar F1, con una migración que borra la tabla. |
 | Outbox en casos de uso | El handler (clase `AddScoped` invocada desde el endpoint) guarda con `IDbContextOutbox<AppDbContext>.SaveChangesAndFlushMessagesAsync(ct)`. Así Wolverine extrae los eventos de dominio del ChangeTracker (verificado en la documentación de Wolverine). Se actualizan las skills. |
 | Imágenes y despliegue | `aspire do push` (imágenes a GHCR vía `AddContainerRegistry`) + `aspire publish` (docker-compose) → Dokploy despliega el compose. No hay Dockerfiles propios. |
-| Repositorio | Remoto `https://github.com/eduin1178/snet-email-service.git`. Se trabaja en `dev` y entra a `main` por PR. |
+| Repositorio | Remoto `https://github.com/siemprenetsas/snet-email-service.git`. Se trabaja en `dev` y entra a `main` por PR. |
 | Despliegue inicial | **El VPS aún no está disponible.** El primer despliegue es en **Docker Desktop**, con el mismo docker-compose que genera Aspire para Dokploy: `aspire deploy --environment local` genera el compose y el `.env.local` en `aspire-output/`, construye las imágenes en local y ejecuta `docker compose up -d`. `aspire destroy --environment local` lo baja. Ver B5b. |
 | Staging | Diferido hasta tener el VPS. `release.yml` publica las imágenes en GHCR y el compose como artefacto; el webhook de Dokploy se dispara solo si existe el secret. No bloquea el cierre de F0. |
 
@@ -34,7 +34,7 @@ Todavía no hay:
 Cada bloque compila y tiene sus tests en verde antes de pasar al siguiente. Los commits se hacen por bloque en `dev`, solo con tu autorización.
 
 ### B0 · Repositorio
-- `git remote add origin https://github.com/eduin1178/snet-email-service.git`; empujar `main` y `dev`.
+- `git remote add origin https://github.com/siemprenetsas/snet-email-service.git`; empujar `main` y `dev`.
 - Confirmar que `.vs/`, `src/Web/dist/` y `aspire-output/` están ignorados (ya lo están en `.gitignore`).
 
 ### B1 · Kernel (`src/Core/Shared/`)
@@ -183,7 +183,7 @@ Prueba en local el mismo artefacto que usará Dokploy, sin Dockerfiles propios. 
 - **`codeql.yml`:** `csharp` y `javascript-typescript`.
 - **`release.yml`** (push a `main`):
   - login a GHCR con `GITHUB_TOKEN` (`packages: write`);
-  - `aspire do push` con `Parameters__registry_endpoint=ghcr.io`, `Parameters__registry_repository=eduin1178/snet-email-service` y `APP_VERSION=sha-<commit>`;
+  - `aspire do push` con `Parameters__registry_endpoint=ghcr.io`, `Parameters__registry_repository=siemprenetsas/snet-email-service` y `APP_VERSION=sha-<commit>`;
   - `aspire publish` → artefacto del compose;
   - webhook de Dokploy (`DOKPLOY_WEBHOOK_URL`) solo si el secret existe. Hoy no existe porque no hay VPS, así que el paso se omite.
 - Acciones fijadas por versión mayor y `permissions` mínimos en cada workflow.

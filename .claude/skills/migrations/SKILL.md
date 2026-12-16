@@ -18,9 +18,9 @@ description: Migraciones de EF Core, MigrationService y tablas particionadas por
 4b. Los archivos de `Infrastructure/Persistence/Migrations` son código generado (`generated_code = true` en `.editorconfig`): no se editan a mano salvo `migrationBuilder.Sql(...)` justificado.
 5. Migraciones compatibles hacia atrás (expand/contract): agregar columna nullable → desplegar → backfill → hacer requerida en otra migración.
 6. Nunca edites una migración ya aplicada en otro entorno; crea una nueva.
-7. **Tablas de alto volumen**: particionadas por rango mensual sobre la columna de fecha. EF Core no crea particiones: créalas con `migrationBuilder.Sql(...)` en la migración (tabla padre `PARTITION BY RANGE`), y la PK debe incluir la columna de partición.
-8. Un job recurrente de Wolverine crea las particiones de los próximos meses y elimina (`DROP`) las que superan la retención configurada (Options), conservando antes los agregados que se necesiten.
-9. Datos semilla de referencia (roles, permisos) en `MigrationService` de forma idempotente, no en `HasData` si cambian por entorno.
+7. **Tablas de alto volumen**: particionadas por rango mensual sobre la columna de fecha. EF Core no crea particiones: créalas con `migrationBuilder.Sql(...)` en la migración (tabla padre `PARTITION BY RANGE` + partición `DEFAULT` de respaldo), excluye la entidad de las migraciones (`ToTable(..., t => t.ExcludeFromMigrations())`) y la PK debe incluir la columna de partición. Referencia: `audit_entries` (`AddPlatformIdentityAndAudit`).
+8. Las particiones de los próximos meses las crea un método idempotente (`CREATE TABLE IF NOT EXISTS ... PARTITION OF`, p. ej. `AuditPartitions.EnsureAsync`) que corren el MigrationService y el mensaje recurrente diario `DailyMaintenance` del Worker (`opts.Schedules.ScheduleRecurring`). La retención elimina (`DROP`) las que superan el plazo configurado (Options), conservando antes los agregados que se necesiten (F8).
+9. Datos semilla de referencia (planes) y tareas de arranque (particiones, código de setup) en `MigrationService` de forma idempotente, como `IDatabaseInitializer` del módulo; `DatabaseMigrator` los ejecuta tras migrar. No uses `HasData` si cambian por entorno.
 
 ## Ejemplo
 ```csharp

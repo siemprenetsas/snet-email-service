@@ -26,6 +26,7 @@ description: Estándar de CI/CD con GitHub Actions (build, tests, contrato y có
    - Dokploy: `release.yml` sube el compose como artefacto y llama al webhook `DOKPLOY_WEBHOOK_URL` solo si el secret existe.
    - `migrations` corre primero (`service_completed_successfully`) y solo cuando postgres está sano (`service_healthy`); si falla, api y worker no arrancan.
 6. Los servicios corren con `ASPNETCORE_ENVIRONMENT=Production` en todo despliegue (sin Scalar ni páginas de desarrollo), con `/health` y política de reinicio. Secretos como variables de entorno (Dokploy) o `.env.<entorno>`, nunca en el repositorio.
+6b. Detrás de un proxy (Traefik en Dokploy) define `ForwardedHeaders__KnownNetworks` con la red del proxy: sin ella la Api ve la IP del proxy en todas las peticiones, el límite de intentos por IP se vuelve global y la auditoría registra una IP falsa. Verifícalo al activar staging.
 7. Acciones fijadas por versión mayor; `permissions` mínimos por workflow y por job.
 8. Caché de NuGet y npm en CI.
 
