@@ -55,8 +55,13 @@ var publicBaseUrl = builder.AddParameter(
     builder.ExecutionContext.IsPublishMode ? "http://localhost:8180" : "http://localhost:5173",
     publishValueAsDefault: true);
 
-// Intentos por minuto y por IP en login, setup, recuperación de contraseña e invitaciones.
-var authRateLimit = builder.AddParameter("auth-rate-limit", "20", publishValueAsDefault: true);
+// Intentos por minuto y por IP en login, setup, recuperación de contraseña e invitaciones. Los E2E (todas las
+// pruebas desde la misma IP) lo suben con AUTH_RATE_LIMIT: `aspire deploy` no aplicó `Parameters__auth-rate-limit`
+// sobre el valor por defecto (verificado en local y en CI).
+var authRateLimit = builder.AddParameter(
+    "auth-rate-limit",
+    builder.Configuration["AUTH_RATE_LIMIT"] ?? "20",
+    publishValueAsDefault: true);
 
 // Aplica las migraciones y provisiona la mensajería; luego termina. Api y Worker esperan a que finalice.
 var migrations = builder.AddDotnetProject("migrations", "../MigrationService/MigrationService.csproj")

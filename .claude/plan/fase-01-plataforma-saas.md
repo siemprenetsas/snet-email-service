@@ -276,7 +276,7 @@ Cada bloque compila y deja sus tests en verde. Los commits van por bloque en `de
 | `IIdentityApi` | Contrato público de Identity | No se creó | Ningún otro módulo lo necesita todavía |
 | Mailpit | Puerto dinámico en `aspire run` | Puerto fijo `8025` también en `aspire run` (`WithHttpHostPort`) | Los E2E leen los correos por la API de Mailpit en la misma URL en ambos entornos |
 | E2E | Sesión por rol con `storageState` | `global-setup` completa `/setup`; cada test crea su tenant y sus usuarios por la UI | Los usuarios nacen de invitaciones; así cada test es independiente y repetible sobre una base persistente |
-| Límite de intentos en E2E | — | El despliegue de los E2E sube `auth-rate-limit` a 1000 (CI: `Parameters__auth-rate-limit`) | Todas las pruebas salen de la misma IP; el valor por defecto (20/min) se mantiene |
+| Límite de intentos en E2E | — | El despliegue de los E2E sube `auth-rate-limit` a 1000 con `AUTH_RATE_LIMIT` (el AppHost lo usa como valor del parámetro; `Parameters__auth-rate-limit` no se aplicó en `aspire deploy`) | Todas las pruebas salen de la misma IP; el valor por defecto (20/min) se mantiene |
 | MFA | F9 o F10 | F10 (Seguridad), adelantable a F9 | Se agrupa con el resto del endurecimiento previo a producción |
 
 ## Hallazgos corregidos durante la verificación
