@@ -279,3 +279,17 @@ Cada bloque compila y deja sus tests en verde. Los commits van por bloque en `de
 | 15 | B10 | `ApiError` expone `code` y `ConfirmAction` admite `variant="default"`; el layout `_app` usa todo el ancho con `staticData.wide`. | Detectar el 409 `templates.template.stale`, confirmar publicar sin estilo destructivo y dar espacio al editor con la vista previa. |
 | 16 | B10 | El test de subida de imágenes verifica que el archivo llegue a la mutación en vez de interceptar el multipart con MSW. | Vitest no puede leer los bytes de un `Blob` de jsdom dentro de `FormData`; el contrato multipart lo cubren los tests de integración. |
 | 17 | Verificación 6 | La prueba manual en AWS queda pendiente. | Según el riesgo 2, pasa al inicio de F4 si la cuenta de AWS no está lista. |
+| 18 | B4 | `TemplateEngine` rechaza sin parsear una parte con más de 5.000 etiquetas Liquid, ubica solo 20 diagnósticos por tipo y parte y recorta los mensajes de Fluid a su primera línea. | Hallazgo de la `security-audit` de F3: 512 KB con unas 60.000 variables desconocidas costaban 5,3 s de CPU y 7,8 MB de diagnósticos por análisis, y crear o editar analiza dos veces. Ahora el máximo admitido tarda 12 ms. |
+
+## Estado de la verificación (2026-12-16)
+
+| # | Estado | Evidencia |
+|---|---|---|
+| 1 | ✅ | Build con 0 warnings; sin cambios de modelo pendientes; 260 tests (259 en verde, 1 omitido: `OAuthBrowserTests` requiere `E2E_OAUTH`). |
+| 2 | ✅ | Cliente regenerado sin diferencias; typecheck, lint, format, 62 tests de Vitest y build. |
+| 3 | ✅ | Cubierto por los tests de integración (auditoría y `api_request_log` por REST público y MCP) y en el compose local. |
+| 4 | ✅ | `/public/openapi/public.json` del compose: identidad de la integración y las 7 operaciones de plantillas de la tabla; ninguna exclusiva de la SPA. |
+| 5 | ⏳ | `e2e/templates.spec.ts` escrito; falta ejecutarlo (el compose local tiene datos propios y otro SuperAdmin). |
+| 6 | ⏳ | Pendiente (desviación 17). |
+| 7 | ✅ | `slice-compliance` sin ❌ salvo el E2E pendiente; `security-audit`: 1 hallazgo Medio corregido (desviación 18), dependencias sin vulnerabilidades. |
+| 8 | ⏳ | Pendiente de autorización para push y PR. |
