@@ -289,7 +289,7 @@ Cada bloque compila y deja sus tests en verde. Los commits van por bloque en `de
 | 2 | ✅ | Cliente regenerado sin diferencias; typecheck, lint, format, 62 tests de Vitest y build. |
 | 3 | ✅ | Cubierto por los tests de integración (auditoría y `api_request_log` por REST público y MCP) y en el compose local. |
 | 4 | ✅ | `/public/openapi/public.json` del compose: identidad de la integración y las 6 operaciones de plantillas (listar, obtener, crear, editar, vista previa y publicar); ninguna exclusiva de la SPA. |
-| 5 | ⏳ | `e2e/templates.spec.ts` escrito; falta ejecutarlo (el compose local tiene datos propios y otro SuperAdmin). |
+| 5 | ✅ | `npm run test:e2e` contra `aspire run`: 12 flujos en verde, 4 de ellos de plantillas. Contra el compose corre en CI con el PR (el compose local tiene datos propios y otro SuperAdmin). |
 | 6 | ⏳ | Pendiente (desviación 17). |
-| 7 | ✅ | `slice-compliance` sin ❌ salvo el E2E pendiente; `security-audit`: 1 hallazgo Medio corregido (desviación 18), dependencias sin vulnerabilidades. |
+| 7 | ✅ | `slice-compliance` sin ❌; `security-audit`: 1 hallazgo Medio corregido (desviación 18), dependencias sin vulnerabilidades. |
 | 8 | ⏳ | Pendiente de autorización para push y PR. |
