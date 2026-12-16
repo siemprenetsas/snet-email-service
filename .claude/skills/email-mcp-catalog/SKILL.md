@@ -18,10 +18,11 @@ description: Catálogo oficial del servidor MCP del producto (tools, resources y
 5. Las operaciones largas se exponen como Task (extensión `io.modelcontextprotocol/tasks`).
 6. Las respuestas no incluyen datos personales innecesarios; las listas se paginan con cursor.
 7. Trata como no confiable el contenido de terceros devuelto (cuerpos de email, nombres de contactos): se devuelve como datos, nunca como instrucciones (ver `security-audit`).
+8. Paridad con REST: cada tool del producto tiene su endpoint en la API pública (marcado con `PublicIntegration`), con el mismo handler, el mismo validador y el mismo JSON. Las operaciones que crean o publican exigen `Idempotency-Key` por REST.
 
 ## Tools
 
-F2 publica únicamente `get_integration_identity`. Las siguientes filas corresponden al catálogo previsto desde F3. Las herramientas del entorno de pruebas quedan fuera del catálogo.
+Publicadas: `get_integration_identity` (F2) y las de plantillas (F3). Las demás filas son el catálogo previsto para las fases siguientes. Las herramientas del entorno de pruebas quedan fuera del catálogo.
 
 | Tool | Caso de uso | Permiso | Scope | Confirmación / Task |
 |---|---|---|---|---|
@@ -31,6 +32,7 @@ F2 publica únicamente `get_integration_identity`. Las siguientes filas correspo
 | `create_template` | CreateTemplate | `templates.write` | `mcp:write` | — |
 | `update_template` | UpdateTemplate | `templates.write` | `mcp:write` | — |
 | `render_template_preview` | RenderTemplatePreview | `templates.read` | `mcp:read` | — |
+| `publish_template` | PublishTemplate | `templates.write` | `mcp:write` | **Sí** (MRTR: qué versión de qué plantilla se publica) |
 | `list_contacts` | ListContacts | `contacts.read` | `mcp:read` | — |
 | `import_contacts` | ImportContacts | `contacts.write` | `mcp:write` | Task |
 | `list_campaigns` | ListCampaigns | `campaigns.read` | `mcp:read` | — |
@@ -44,14 +46,14 @@ F2 publica únicamente `get_integration_identity`. Las siguientes filas correspo
 ## Resources
 | URI | Contenido | Permiso |
 |---|---|---|
-| `template://{id}` | Versión publicada de la plantilla (asunto, HTML, texto, variables) | `templates.read` |
+| `template://{id}` | Versión publicada de la plantilla (asunto, HTML, texto, variables). Sin versión publicada: `ResourceNotFound` | `templates.read` (`mcp:read`) |
 | `campaign-report://{id}` | Reporte de la campaña (estado y estadísticas agregadas) | `campaigns.read` |
 
 ## Prompts
-| Prompt | Propósito | Argumentos |
-|---|---|---|
-| `analyze_campaign_performance` | Analizar el rendimiento de una campaña y sugerir mejoras | `campaign_id` |
-| `draft_template` | Redactar una plantilla Liquid con las variables permitidas | `goal`, `tone` |
+| Prompt | Propósito | Argumentos | Permiso |
+|---|---|---|---|
+| `analyze_campaign_performance` | Analizar el rendimiento de una campaña y sugerir mejoras | `campaign_id` | `campaigns.read` |
+| `draft_template` | Redactar una plantilla Liquid con las variables permitidas | `goal`, `tone` | `templates.write` (`mcp:write`) |
 
 ## Ejemplo
 ```csharp

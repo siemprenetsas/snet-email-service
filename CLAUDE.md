@@ -24,9 +24,11 @@ Un feature no está terminado si `slice-compliance` tiene algún ❌.
 | Tests | xUnit v3 (Microsoft.Testing.Platform), Shouldly, Testcontainers, Respawn, ArchUnitNET, Vitest, Testing Library, MSW 3, Playwright |
 | Entrega | GitHub Actions → GHCR → Dokploy (VPS) |
 
-## Integraciones de F2
+## Integraciones (F2) y plantillas (F3)
 
-Consulta [fase-02-integraciones.md](.claude/plan/fase-02-integraciones.md) para configurar OAuth, probar MCP y desplegar los certificados. La API pública expone solo endpoints marcados con `PublicIntegration`. La única operación de producto disponible en F2 es `GetIntegrationIdentity`, compartida por REST y MCP. Las operaciones de prueba se registran únicamente en tests.
+Consulta [fase-02-integraciones.md](.claude/plan/fase-02-integraciones.md) para configurar OAuth, probar MCP y desplegar los certificados. La API pública expone solo endpoints marcados con `PublicIntegration`; esos endpoints aceptan también la cookie de la SPA, y el rate limit, la `Idempotency-Key` y la auditoría de uso aplican solo a las peticiones con `Bearer`. Operaciones de producto públicas: `GetIntegrationIdentity` (F2) y las de plantillas (F3: listar, obtener, crear, editar, vista previa y publicar), compartidas por REST y MCP. Los permisos que se pueden dar a integraciones están en `PermissionDelegation`. Las operaciones de prueba se registran únicamente en tests.
+
+Consulta [fase-03-plantillas.md](.claude/plan/fase-03-plantillas.md) para el almacenamiento de imágenes (`Storage:*`, disco en desarrollo y S3 + CloudFront en producción) y sus límites (`Templates:Assets:*`).
 
 ## Estructura
 

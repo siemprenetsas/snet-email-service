@@ -25,7 +25,7 @@ description: Servidor MCP del producto con ModelContextProtocol.AspNetCore 2.x (
 
 ## Implementación de F2
 
-Registra las tools del módulo con `WithTools<T>()` en Api. El contexto de `PostgresTaskStore` se limita al tenant y a la credencial. Para acciones sensibles usa `McpConfirmation.ConfirmAsync` con argumentos canónicos y una descripción del impacto. El estado en Redis caduca en cinco minutos y se consume una sola vez. Prueba el protocolo con `McpClient` como en `McpHarnessTests`.
+Registra las tools del módulo con `WithTools<T>()`, los resources con `WithResources<T>()` y los prompts con `WithPrompts<T>()` en Api. `AddAuthorizationFilters` aplica `[Authorize]` también a resources y prompts: sin el permiso no aparecen en las listas y la llamada responde "Access forbidden". Las tools no pasan por el filtro de validación de los endpoints: validan con el mismo `IValidator<T>` antes del handler (`McpResults.ValidateAsync`) y devuelven el resultado con `McpResults` (el mismo JSON que la Api). Un resource que no existe lanza `McpProtocolException` con `McpErrorCode.ResourceNotFound`. El contexto de `PostgresTaskStore` se limita al tenant y a la credencial. Para acciones sensibles usa `McpConfirmation.ConfirmAsync` con argumentos canónicos y una descripción del impacto. El estado en Redis caduca en cinco minutos y se consume una sola vez. Prueba el protocolo con `McpClient` como en `McpHarnessTests`.
 
 ## Ejemplo
 ```csharp

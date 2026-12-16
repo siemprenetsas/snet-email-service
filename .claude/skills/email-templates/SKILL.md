@@ -7,61 +7,61 @@ description: Plantillas de email en Liquid (Fluid) ejecutadas en sandbox, con va
 
 ## Cuándo usarla
 - Al crear, editar, publicar o renderizar plantillas.
-- Al tocar el renderizador (`ITemplatesApi.RenderAsync`) o la vista previa.
-- Al trabajar en el editor de plantillas del frontend.
+- Al tocar el motor (`TemplateEngine`), `ITemplatesApi.RenderAsync` o la vista previa.
+- Al trabajar en el editor de plantillas del frontend o en sus imágenes.
+
+## Modelo
+- `Template` (activa o archivada) tiene como máximo **un borrador** editable y una **versión publicada vigente**. `Revision` aumenta con cada cambio y es el token de concurrencia que envían editar, publicar, descartar y restaurar (409 `templates.template.stale` si cambió).
+- `TemplateVersion` (`Draft` → `Published`): asunto, HTML, texto opcional, datos de ejemplo (objeto JSON guardado como texto) y las variables que usa. Publicada es inmutable; las campañas y los mensajes referencian una **versión**, nunca la plantilla.
+- Editar una plantilla publicada crea el borrador `n+1`; si el contenido no cambió no se crea. Descartar elimina el borrador (los números no se reutilizan). Restaurar copia una versión publicada al borrador. Archivar oculta la plantilla y bloquea editar y publicar; se reactiva.
+- `TemplateAsset`: imagen en el almacén público (ver `file-storage`). Archivarla solo la quita de la biblioteca: los correos enviados la siguen mostrando.
 
 ## Reglas
-1. Una `Template` tiene `TemplateVersion`s inmutables (asunto, HTML, texto). Editar crea una versión borrador; publicar la congela. Las campañas referencian una **versión**, nunca la plantilla.
-2. Parsea y valida al guardar (`FluidParser.TryParse`). Error de sintaxis → `Result` con `ErrorType.Validation` indicando línea y columna.
-3. Renderiza **solo** con las `TemplateOptions` compartidas del sandbox (`TemplateRenderer` en el módulo Templates):
-   - `MemberAccessStrategy` por defecto (nada registrado) + `ConfigureMemberAccess` solo con los modelos permitidos.
-   - Límites: `WithMaxRecursion`, `WithMaxSteps`, `WithMaxOutputSize`, `WithMaxCollectionSize`.
-   - Sin file provider (sin `include`/`render` de archivos).
-   - `CancellationToken` con timeout por render.
-4. El modelo de render es un DTO plano y explícito (`contact`, `tenant`, `unsubscribe_url`, `custom`), nunca una entidad de EF.
-5. Variables permitidas documentadas en `TemplateVariables` y validadas al publicar (variable desconocida → advertencia en vista previa, error al publicar).
-6. Cachea el `IFluidTemplate` parseado por `TemplateVersionId` con HybridCache (ver `caching`). Las versiones publicadas son inmutables, así que la clave no expira por cambios.
-7. Crea un `TemplateContext` nuevo por render (no es thread-safe).
-8. La vista previa la renderiza el backend con datos de ejemplo. El frontend la muestra en `<iframe sandbox="" srcDoc=...>` (sin `allow-scripts`).
-9. Editor: CodeMirror con lenguaje HTML/Liquid (`@codemirror/lang-liquid`) dentro de `src/modules/templates/components/` (ver `ui-design`, `forms`).
-10. Audita `templates.template.published` y `templates.template.deleted` (ver `auditing`).
+1. Un solo motor: `TemplateEngine` (singleton) con las `TemplateOptions` del sandbox: `WithMaxRecursion(20)`, `WithMaxSteps(100_000)`, `WithMaxOutputSize(1_000_000)`, `WithMaxCollectionSize(10_000)`, cultura es-CO, UTC y `WithNow` del `TimeProvider`. Sin file provider: `include`, `render` y `from` no existen. Timeout de 2 s por render.
+2. El modelo de render es un `JsonObject` con `contact`, `tenant`, `unsubscribe_url` y `custom` (`TemplateModel`). Nunca objetos .NET ni entidades: no hay `ConfigureMemberAccess`. Un miembro inexistente se renderiza vacío.
+3. Codificación: el HTML se renderiza con `HtmlEncoder.Create(UnicodeRanges.All)` (las variables salen escapadas salvo con `raw`); asunto y texto, sin codificar. El asunto renderizado convierte los saltos de línea en espacios.
+4. `TemplateEngine.Analyze(content)` parsea las tres partes y devuelve diagnósticos (`TemplateDiagnostic` con parte, código, línea y columna), las variables usadas y la plantilla compilada si la sintaxis es válida:
+   - `syntax` (error): impide guardar. El validador lo reporta por parte (`subject`, `html`, `text`) con "HTML, línea X, columna Y: …".
+   - `unknown_variable` y `unsupported_tag` (advertencias): se muestran al editar y **bloquean al publicar** (`PublishBlockers`). Las variables locales (`assign`, `capture`, `for`, `tablerow`, `increment`, `macro`) no cuentan.
+   - `forbidden_content` (`<script`, `javascript:`): error al publicar.
+   - `missing_unsubscribe` y `size` (> 100 KB, Gmail recorta): advertencias.
+5. Variables permitidas en `TemplateVariables`: `contact.email`, `contact.first_name`, `contact.last_name`, `tenant.name`, `unsubscribe_url` y `custom.*`. Agregar una implica actualizar `TemplateModel`, el autocompletado del editor y el prompt `draft_template`.
+6. Caché: `CompiledTemplateCache` guarda en memoria (L1, `DisableDistributedCache`) la `CompiledTemplate` de las versiones **publicadas**, con clave `templates:compiled:{tenantId}:{versionId}`. Antes de leerla comprueba que la versión exista y esté publicada en el tenant. Los borradores se parsean siempre (ver `caching`).
+7. Vista previa siempre en el backend, con un contacto ficticio, el nombre real del tenant, `unsubscribe_url = "#"` y encima los datos de ejemplo:
+   - `RenderTemplatePreview` (`templates.read`, también API pública y MCP): una versión guardada.
+   - `PreviewTemplateSource` (`templates.write`, solo SPA): contenido sin guardar; responde 200 siempre, con los diagnósticos y sin render si hay errores.
+   - Ambas con la policy de rate limit `template-preview` por tenant y usuario o credencial.
+8. Frontend: el HTML se muestra en `<iframe sandbox="" srcDoc>` (sin `allow-scripts` ni `allow-same-origin`), a 600 o 375 px. La CSP de la SPA permite `img-src 'self' data: https:` y el origen del almacén público para ver las imágenes.
+9. Editor: CodeMirror (`@codemirror/lang-liquid` sobre `lang-html`, con autocompletado de las variables) en `src/modules/templates/components/code-editor.tsx`, cargado diferido. Vista previa en vivo con debounce de 600 ms; los diagnósticos llevan a su línea; aviso de cambios sin guardar con `useBlocker`.
+10. Auditoría: el diff de entidades omite el contenido (`[AuditIgnore]` en HTML, texto y datos de ejemplo). Acciones de negocio: `templates.template.created`, `.published` (versión, número y hash SHA-256 del contenido), `.archived`, `.unarchived`, `templates.draft.discarded`, `templates.version.restored`, `templates.asset.uploaded` y `templates.asset.archived`.
+11. Otros módulos usan solo `ITemplatesApi`: `GetPublishedAsync(templateId)` (falla si no existe, está archivada o sin publicar) y `RenderAsync(versionId, TemplateRenderModel)`.
 
 ## Ejemplo
 ```csharp
-internal sealed class TemplateRenderer(HybridCache cache)
-{
-    private static readonly FluidParser Parser = new();
-    private static readonly TemplateOptions Options = new TemplateOptionsBuilder()
-        .WithMaxRecursion(20)
-        .WithMaxSteps(10_000)
-        .WithMaxOutputSize(1_000_000)
-        .WithMaxCollectionSize(10_000)
-        .ConfigureMemberAccess(s => s.Register<RenderModel.ContactModel>("first_name", c => c.FirstName))
-        .Build();
+// Modules/Templates/PublishTemplate.cs (resumen)
+TemplateVersion? draft = await db.LoadDraftAsync(template, ct);
+if (draft is null) return template.IsArchived ? TemplateErrors.Archived : TemplateErrors.NoDraft;
 
-    public async Task<Result<string>> RenderAsync(Guid versionId, string source, RenderModel model, CancellationToken ct)
-    {
-        if (!Parser.TryParse(source, out var template, out var error))
-            return TemplateErrors.Syntax(error);
+IReadOnlyList<TemplateDiagnostic> blockers = TemplateEngine.Analyze(draft.Content).PublishBlockers;
+if (blockers.Count > 0) return TemplateErrors.Invalid(blockers);
 
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        timeout.CancelAfter(TimeSpan.FromSeconds(2));
-        var context = new TemplateContext(model, Options) { CancellationToken = timeout.Token };
-        return await template.RenderAsync(context);
-    }
-}
+Result published = template.Publish(draft, clock.GetUtcNow(), tenant.UserId);
+if (published.IsFailure) return published.Error;
+
+audit.RecordBusiness("templates.template.published", nameof(Template), template.Id,
+    new { VersionId = draft.Id, draft.Number, ContentHash = TemplateValidation.Hash(draft.Content) });
+await outbox.SaveChangesAndFlushMessagesAsync(ct);
 ```
-(En el código real, el `IFluidTemplate` parseado se obtiene de HybridCache por `versionId`.)
 
 ## Prohibido
 - Razor u otro motor para plantillas de usuario.
-- Registrar tipos completos o usar `UnsafeMemberAccessStrategy`.
+- Registrar tipos .NET en el sandbox, `UnsafeMemberAccessStrategy` o un file provider.
 - Pasar entidades de EF o servicios al `TemplateContext`.
 - Renderizar la vista previa en el navegador o en un iframe con `allow-scripts`/`allow-same-origin`.
-- Modificar una `TemplateVersion` publicada.
+- Modificar una `TemplateVersion` publicada o reutilizar su número.
+- Guardar el contenido de las plantillas en la auditoría.
 
 ## Verificación
-- Test: plantilla con sintaxis inválida → 400 con línea y columna.
-- Test: bucle infinito o salida gigante → falla controlada por límites/timeout, no cuelga el Worker.
-- Test: acceso a un miembro no registrado no devuelve datos.
-- La vista previa usa iframe con `sandbox` vacío.
+- Unit: sintaxis inválida → diagnóstico con línea y columna; bucle desbocado o salida gigante → `templates.render.failed`; un miembro no permitido no devuelve datos; HTML escapado y asunto literal.
+- Integración: 400 por parte al guardar con sintaxis inválida; 400 al publicar con una variable desconocida; 409 por revisión; render de `ITemplatesApi` igual a la vista previa con los mismos datos.
+- Frontend: el iframe tiene `sandbox=""` exacto.

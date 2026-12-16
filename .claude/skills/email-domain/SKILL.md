@@ -27,9 +27,9 @@ description: Glosario, módulos y modelo del dominio de la plataforma de envío 
 | Módulo | Entidades (internal) | Contracts (públicos) |
 |---|---|---|
 | Tenants | Tenant, Plan | `ITenantsApi`, `TenantsPermissions`, `TenantCreated` |
-| Identity | User, Membership, Invitation, SetupState, ApiKey, OAuthConnection | `IdentityPermissions` (`IIdentityApi` cuando otro módulo lo necesite) |
+| Identity | User, Membership, Invitation, SetupState, ApiKey, OAuthConnection | `IdentityPermissions`, `IIdentityApi` (nombres para mostrar de usuarios) |
 | SendingDomains | SendingDomain | `ISendingDomainsApi` (resolver remitente verificado), `SendingDomainVerified` |
-| Templates | Template, TemplateVersion | `ITemplatesApi` (obtener versión publicada, renderizar), `TemplatePublished` |
+| Templates | Template, TemplateVersion, TemplateAsset | `ITemplatesApi` (obtener versión publicada, renderizar), `TemplatesPermissions`. `TemplatePublished` se crea con su primer consumidor |
 | Contacts | Contact, ContactList, Segment | `IContactsApi` (resolver destinatarios por lotes), `ContactUnsubscribed` |
 | Campaigns | Campaign, CampaignStats | `ICampaignsApi`, `CampaignScheduled`, `CampaignCompleted` |
 | Sending | EmailMessage, DeliveryEvent | `ISendingApi` (enviar transaccional), `EmailDelivered`, `EmailBounced`, `EmailComplained` |
@@ -40,6 +40,10 @@ description: Glosario, módulos y modelo del dominio de la plataforma de envío 
 **Invitation:** `Pending → Accepted`; desde `Pending`: `Revoked` (la revoca un Admin) o `Expired` (7 días, calculado). Solo se acepta o revoca en `Pending`.
 
 **Tenant:** `Active`, `Suspended` (no se puede seleccionar ni operar; la suspensión desde la UI llega en F9).
+
+**Template:** `Active`, `Archived` (no se lista por defecto, no se edita ni sirve para envíos nuevos; se reactiva).
+
+**TemplateVersion:** `Draft → Published`. Una plantilla tiene como máximo un `Draft`; la publicada vigente es inmutable y las anteriores se conservan.
 
 **Campaign:** `Draft → Scheduled → Sending → Sent`. Desde `Scheduled`/`Sending`: `Paused` (reanudable), `Cancelled` (final). `Failed` si no se puede completar.
 

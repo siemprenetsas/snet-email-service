@@ -20,6 +20,7 @@ description: Caché con HybridCache (memoria L1 + Redis L2), claves por tenant, 
 4. Invalida en el mismo handler que modifica el dato, después de `SaveChangesAsync`: `RemoveAsync(key)` o `RemoveByTagAsync(tag)`.
 5. Expiración explícita (`HybridCacheEntryOptions.Expiration`); por defecto corta (≤ 10 min).
 6. Cachea DTOs serializables (records), nunca entidades EF ni objetos con referencias a DbContext.
+6b. Excepción: un objeto inmutable que no se puede serializar (por ejemplo, un árbol ya parseado) se cachea solo en memoria con `HybridCacheEntryFlags.DisableDistributedCache`. El tipo es `sealed` y lleva `[ImmutableObject(true)]` para que HybridCache reutilice la instancia; verifica que lo haga con un test. Comprueba antes de leer la caché que la fuente siga siendo válida (existe y pertenece al tenant) y no caches resultados vacíos.
 7. Redis también se usa para rate limiting distribuido, claves de idempotencia y backplane de SignalR; no lo uses como base de datos.
 8. Pasa el `CancellationToken` a `GetOrCreateAsync`.
 

@@ -260,4 +260,22 @@ Cada bloque compila y deja sus tests en verde. Los commits van por bloque en `de
 
 ## Desviaciones durante la implementación
 
-Se completa durante la implementación, como en F1.
+| # | Bloque | Desviación | Motivo |
+|---|---|---|---|
+| 1 | B2–B3 | B2 y B3 se entregaron en un solo commit. | Los permisos de plantillas (B3) son los primeros delegables nuevos (B2). |
+| 2 | B2 | `IntegrationPermissions` se llama `PermissionDelegation`. | La regla de arquitectura exige que toda clase `*Permissions` viva en `Contracts/`. |
+| 3 | B2 | Si el consentimiento OAuth no deja ningún permiso delegable (por ejemplo, un Viewer con solo `mcp:write`), la autorización responde `access_denied` en vez de emitir un token vacío. | Un token sin permisos no sirve y confunde al cliente. |
+| 4 | B5 | Los endpoints con `PublicIntegration` aceptan también la cookie de la SPA. El rate limit de la API, la `Idempotency-Key` y la auditoría de uso aplican solo a peticiones con `Bearer`. | La SPA y las integraciones comparten rutas, handler y contrato (una sola fuente de verdad). |
+| 5 | B3–B5 | El token de concurrencia es `Template.Revision` (entero) en vez de exponer `xmin`. `xmin` sigue protegiendo las carreras (409). | Un entero estable en la API pública, en MCP y en la UI. |
+| 6 | B5 | `sample_data` se guarda como `text` y no `jsonb` (segunda migración `TemplateSampleDataAsText`). | `jsonb` reordena las claves y pierde el formato que escribió la persona. |
+| 7 | B5 | `IIdentityApi.GetDisplayNamesAsync` para mostrar quién publicó cada versión. | El historial lo necesita; Templates no lee tablas de Identity. |
+| 8 | B6 | Las dos vistas previas devuelven el mismo `TemplatePreview`. `PreviewTemplateSource` solo valida tamaños: la sintaxis y los datos de ejemplo inválidos van en los diagnósticos con 200. | El editor llama en cada pausa de escritura y no debe mostrar errores 400. |
+| 9 | B4 | La clave de caché es `templates:compiled:{tenantId}:{versionId}` (no `parsed`) y guarda la `CompiledTemplate` de las tres partes. | Una entrada por versión en vez de tres. |
+| 10 | B7 | Los límites de imágenes están en `Templates:Assets` (`MaxFileBytes` 2 MB, `TenantQuotaBytes` 200 MB; tope multipart 10 MB), no en `Storage:Media`. | Son reglas del módulo, no del almacenamiento. |
+| 11 | B1 | `GetDownloadUrlAsync` (URL prefirmada) se agrega con el primer caso de uso del almacén privado (F6). | Sin consumidor en F3. |
+| 12 | B9 | `McpResults` (Infrastructure/Mcp) valida con el mismo `IValidator<T>` y serializa igual que la Api. | Las tools no pasan por el filtro de validación de los endpoints. |
+| 13 | B10 | El asunto es un campo fijo sobre las pestañas HTML, Texto y Datos de ejemplo. | Se edita y se revisa siempre junto al contenido. |
+| 14 | B10 | El editor se carga con `React.lazy` desde el índice del módulo, además de `autoCodeSplitting`. | Los loaders importan el índice del módulo y arrastraban CodeMirror al paquete principal (629 KB fuera del paquete principal). |
+| 15 | B10 | `ApiError` expone `code` y `ConfirmAction` admite `variant="default"`; el layout `_app` usa todo el ancho con `staticData.wide`. | Detectar el 409 `templates.template.stale`, confirmar publicar sin estilo destructivo y dar espacio al editor con la vista previa. |
+| 16 | B10 | El test de subida de imágenes verifica que el archivo llegue a la mutación en vez de interceptar el multipart con MSW. | Vitest no puede leer los bytes de un `Blob` de jsdom dentro de `FormData`; el contrato multipart lo cubren los tests de integración. |
+| 17 | Verificación 6 | La prueba manual en AWS queda pendiente. | Según el riesgo 2, pasa al inicio de F4 si la cuenta de AWS no está lista. |

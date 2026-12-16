@@ -11,7 +11,9 @@ description: Autorización por permisos (constantes por módulo, roles fijos Adm
 
 ## Permisos de integración
 
-`identity.apikeys.manage` corresponde a Admin. `identity.connections.manage` e `identity.integration.read` corresponden a Admin, Editor y Viewer. Amplía juntos la lista de permisos delegables, los permisos consentidos y el cruce con los scopes del token en `OAuthAuthentication`. Los scopes de escritura o envío por sí solos no habilitan la consulta de identidad.
+`identity.apikeys.manage` corresponde a Admin. `identity.connections.manage` e `identity.integration.read` corresponden a Admin, Editor y Viewer.
+
+Los permisos que se pueden dar a integraciones están en `PermissionDelegation` (módulo Identity): un mapa permiso → scope (`mcp:read` para lecturas, `mcp:write` para crear y editar, `mcp:send` para acciones masivas). Una API key recibe los permisos elegidos que tenga quien la crea; una conexión OAuth, los permisos de su rol cuyo scope se concedió. Si el consentimiento no deja ningún permiso, la autorización se rechaza (`access_denied`). Un permiso nuevo para integraciones se agrega a ese mapa y a la lista de la UI (`integrationPermissions`); los de administración (miembros, claves) nunca se delegan.
 
 ## Reglas
 1. El código autoriza **siempre por permiso**, nunca por rol.
