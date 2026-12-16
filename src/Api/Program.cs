@@ -6,6 +6,7 @@ using Core.Infrastructure.Persistence;
 using Core.Infrastructure.Storage;
 using Core.Modules.Audit;
 using Core.Modules.Identity;
+using Core.Modules.Templates;
 using Core.Modules.Tenants;
 using Core.Shared;
 using Core.Shared.Http;
@@ -27,7 +28,8 @@ builder.Services.AddPlatformMcp().WithTools<IdentityTools>();
 builder.AddModules(
     new AuditModule(),
     new TenantsModule(),
-    new IdentityModule(api: true));
+    new IdentityModule(api: true),
+    new TemplatesModule());
 
 builder.Services.AddApiConventions();
 builder.AddPublicDocument();

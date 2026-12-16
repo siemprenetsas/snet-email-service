@@ -9,4 +9,5 @@ export interface AuthorizationConsentResponse {
   clientId: string;
   clientName: string;
   scopes: string[];
+  permissions: string[];
 }

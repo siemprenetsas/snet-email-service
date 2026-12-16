@@ -10,12 +10,14 @@ using Wolverine.Attributes;
 using Wolverine.EntityFrameworkCore;
 using Core.Infrastructure.Auth;
 using FluentValidation;
+using Core.Shared.Security;
 
 namespace Core.Modules.Identity;
 
 public static class AuthorizationConsent
 {
-    public sealed record Response(string ClientId, string ClientName, string[] Scopes);
+    // Permissions: lo que el agente podrá hacer en nombre de quien autoriza (sus permisos ∩ los scopes pedidos).
+    public sealed record Response(string ClientId, string ClientName, string[] Scopes, string[] Permissions);
     public sealed record Request(string Ticket, bool Approved, Guid ExpectedUser, Guid ExpectedTenant);
     public sealed record Continuation(string Url);
 
@@ -44,7 +46,13 @@ public static class AuthorizationConsent
         public async Task<Result<Response>> GetAsync(string ticket)
         {
             var pending = await ReadAsync(ticket, false);
-            return pending is null ? Invalid : new Response(pending.ClientId, pending.Name, pending.Scopes);
+            if (pending is null)
+            {
+                return Invalid;
+            }
+
+            var permissions = http.HttpContext!.User.FindAll(AppClaimTypes.Permission).Select(c => c.Value);
+            return new Response(pending.ClientId, pending.Name, pending.Scopes, IntegrationPermissions.Grant(pending.Scopes, permissions));
         }
 
         public async Task<Result<Continuation>> DecideAsync(Request request, CancellationToken ct)

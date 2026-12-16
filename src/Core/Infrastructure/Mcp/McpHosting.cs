@@ -53,7 +53,7 @@ internal sealed class McpRequestMiddleware(RequestDelegate next)
         if (tenant.TenantId is not Guid id || context.User.FindFirstValue(AppClaimTypes.CredentialId) is not string credential)
         {
             context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-            context.Response.Headers.WWWAuthenticate = $"Bearer resource_metadata=\"{origin.Issuer}.well-known/oauth-protected-resource/mcp\", scope=\"mcp:read\"";
+            context.Response.Headers.WWWAuthenticate = $"Bearer resource_metadata=\"{origin.Issuer}.well-known/oauth-protected-resource/mcp\", scope=\"{IntegrationScopes.Read}\"";
             return;
         }
 

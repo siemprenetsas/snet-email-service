@@ -995,7 +995,8 @@
         "required": [
           "clientId",
           "clientName",
-          "scopes"
+          "scopes",
+          "permissions"
         ],
         "type": "object",
         "properties": {
@@ -1006,6 +1007,12 @@
             "type": "string"
           },
           "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "permissions": {
             "type": "array",
             "items": {
               "type": "string"
@@ -1330,6 +1337,7 @@
           "clientId",
           "clientName",
           "scopes",
+          "permissions",
           "createdAt",
           "expiresAt"
         ],
@@ -1346,6 +1354,12 @@
             "type": "string"
           },
           "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "permissions": {
             "type": "array",
             "items": {
               "type": "string"

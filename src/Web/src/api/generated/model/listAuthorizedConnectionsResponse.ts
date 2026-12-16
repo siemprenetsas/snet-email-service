@@ -10,6 +10,7 @@ export interface ListAuthorizedConnectionsResponse {
   clientId: string;
   clientName: string;
   scopes: string[];
+  permissions: string[];
   createdAt: string;
   expiresAt: string;
 }

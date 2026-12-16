@@ -1,4 +1,5 @@
 using Core.Modules.Identity.Contracts;
+using Core.Modules.Templates.Contracts;
 using Core.Modules.Tenants.Contracts;
 
 namespace Core.Modules.Identity;
@@ -9,9 +10,11 @@ internal static class RolePermissions
     private static readonly Dictionary<TenantRole, string[]> Tenant = new()
     {
         [TenantRole.Admin] = [IdentityPermissions.MembersRead, IdentityPermissions.MembersInvite, IdentityPermissions.MembersManage,
-                IdentityPermissions.ApiKeysManage, IdentityPermissions.ConnectionsManage, IdentityPermissions.IntegrationRead],
-        [TenantRole.Editor] = [IdentityPermissions.MembersRead, IdentityPermissions.ConnectionsManage, IdentityPermissions.IntegrationRead],
-        [TenantRole.Viewer] = [IdentityPermissions.ConnectionsManage, IdentityPermissions.IntegrationRead],
+                IdentityPermissions.ApiKeysManage, IdentityPermissions.ConnectionsManage, IdentityPermissions.IntegrationRead,
+                TemplatesPermissions.Read, TemplatesPermissions.Write],
+        [TenantRole.Editor] = [IdentityPermissions.MembersRead, IdentityPermissions.ConnectionsManage, IdentityPermissions.IntegrationRead,
+                TemplatesPermissions.Read, TemplatesPermissions.Write],
+        [TenantRole.Viewer] = [IdentityPermissions.ConnectionsManage, IdentityPermissions.IntegrationRead, TemplatesPermissions.Read],
     };
 
     private static readonly string[] SuperAdmin =

@@ -26,7 +26,7 @@ public static class CreateApiKey
         {
             RuleFor(r => r.Name).NotEmpty().MaximumLength(100);
             RuleFor(r => r.Permissions).NotEmpty();
-            RuleForEach(r => r.Permissions).Equal(IdentityPermissions.IntegrationRead)
+            RuleForEach(r => r.Permissions).Must(IntegrationPermissions.IsDelegable)
                 .WithMessage("El permiso no está disponible para integraciones.");
             RuleFor(r => r.ExpiresAt).Must(at => at is null || at > clock.GetUtcNow())
                 .WithMessage("La fecha de vencimiento debe ser futura.");

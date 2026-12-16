@@ -62,7 +62,8 @@ internal static class OAuthEndpoints
         }
 
         var membership = await db.Set<Membership>().SingleOrDefaultAsync(m => m.UserId == decision.User, ct);
-        if (membership is null || !RolePermissions.For(membership.Role).Contains(IdentityPermissions.IntegrationRead))
+        string[] permissions = membership is null ? [] : IntegrationPermissions.Grant(request.GetScopes(), RolePermissions.For(membership.Role));
+        if (membership is null || permissions.Length == 0)
         {
             return Results.Forbid(authenticationSchemes: Schemes);
         }
@@ -87,7 +88,7 @@ internal static class OAuthEndpoints
             ClientName = client.Name,
             AuthorizationId = (await grants.GetIdAsync(grant, ct))!,
             Scopes = decision.Consent.Scopes,
-            Permissions = request.HasScope("mcp:read") ? [IdentityPermissions.IntegrationRead] : [],
+            Permissions = permissions,
             ExpiresAt = clock.GetUtcNow().Add(request.HasScope(Scopes.OfflineAccess) ? TimeSpan.FromDays(30) : TimeSpan.FromMinutes(15)),
         };
         db.Add(connection);

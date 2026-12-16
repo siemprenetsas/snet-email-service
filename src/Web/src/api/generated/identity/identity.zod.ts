@@ -87,7 +87,8 @@ export const GetAuthorizationConsentParams = zod.object({
 export const GetAuthorizationConsentResponse = zod.object({
   "clientId": zod.string(),
   "clientName": zod.string(),
-  "scopes": zod.array(zod.string())
+  "scopes": zod.array(zod.string()),
+  "permissions": zod.array(zod.string())
 })
 
 /**
@@ -112,6 +113,7 @@ export const ListAuthorizedConnectionsResponseItem = zod.object({
   "clientId": zod.string(),
   "clientName": zod.string(),
   "scopes": zod.array(zod.string()),
+  "permissions": zod.array(zod.string()),
   "createdAt": zod.iso.datetime({"offset":true}),
   "expiresAt": zod.iso.datetime({"offset":true})
 })

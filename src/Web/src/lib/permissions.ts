@@ -9,11 +9,44 @@ export const Permissions = {
   membersRead: 'identity.members.read',
   membersInvite: 'identity.members.invite',
   membersManage: 'identity.members.manage',
+  templatesRead: 'templates.read',
+  templatesWrite: 'templates.write',
   tenantsRead: 'platform.tenants.read',
   tenantsCreate: 'platform.tenants.create',
 } as const
 
 export type Permission = (typeof Permissions)[keyof typeof Permissions]
+
+// Permisos que se pueden delegar a integraciones (API keys y agentes OAuth), con su scope. Coincide con
+// IntegrationPermissions del backend, que vuelve a validar cada concesión.
+export const integrationPermissions: {
+  permission: Permission
+  label: string
+  scope: 'mcp:read' | 'mcp:write'
+}[] = [
+  {
+    permission: Permissions.integrationRead,
+    label: 'Consultar identidad y permisos',
+    scope: 'mcp:read',
+  },
+  {
+    permission: Permissions.templatesRead,
+    label: 'Consultar y previsualizar plantillas',
+    scope: 'mcp:read',
+  },
+  {
+    permission: Permissions.templatesWrite,
+    label: 'Crear, editar y publicar plantillas',
+    scope: 'mcp:write',
+  },
+]
+
+export function permissionLabel(permission: string): string {
+  return (
+    integrationPermissions.find((p) => p.permission === permission)?.label ??
+    permission
+  )
+}
 
 export function hasPermission(
   session: Pick<SessionResponse, 'permissions'>,

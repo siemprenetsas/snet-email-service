@@ -15,7 +15,8 @@ namespace Core.Modules.Identity;
 
 public static class ListAuthorizedConnections
 {
-    public sealed record Response(Guid Id, string ClientId, string ClientName, string[] Scopes, DateTimeOffset CreatedAt, DateTimeOffset ExpiresAt);
+    public sealed record Response(Guid Id, string ClientId, string ClientName, string[] Scopes, string[] Permissions,
+        DateTimeOffset CreatedAt, DateTimeOffset ExpiresAt);
 
     [WolverineIgnore]
     internal sealed class Handler(AppDbContext db, ITenantContext tenant, TimeProvider clock)
@@ -26,7 +27,7 @@ public static class ListAuthorizedConnections
             return await db.Set<OAuthConnection>().AsNoTracking()
                 .Where(c => c.UserId == tenant.UserId && c.RevokedAt == null && c.ExpiresAt > now)
                 .OrderByDescending(c => c.Id)
-                .Select(c => new Response(c.Id, c.ClientId, c.ClientName, c.Scopes, c.CreatedAt, c.ExpiresAt))
+                .Select(c => new Response(c.Id, c.ClientId, c.ClientName, c.Scopes, c.Permissions, c.CreatedAt, c.ExpiresAt))
                 .ToArrayAsync(ct);
         }
     }

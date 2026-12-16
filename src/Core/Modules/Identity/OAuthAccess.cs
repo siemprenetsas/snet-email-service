@@ -68,10 +68,12 @@ internal sealed class OAuthAuthentication(IOptionsMonitor<AuthenticationSchemeOp
         identity.AddClaim(new Claim(AppClaimTypes.TenantId, grant.TenantId.ToString()));
         identity.AddClaim(new Claim(AppClaimTypes.CredentialId, grant.Id.ToString()));
         identity.AddClaim(new Claim(AppClaimTypes.OAuthClient, grant.ClientId));
-        if (grant.Scopes.Contains("mcp:read") && principal.HasScope("mcp:read") &&
-            grant.Permissions.Contains(IdentityPermissions.IntegrationRead))
+        foreach (string permission in grant.Permissions)
         {
-            identity.AddClaim(new Claim(AppClaimTypes.Permission, IdentityPermissions.IntegrationRead));
+            if (IntegrationPermissions.ScopeOf(permission) is { } scope && grant.Scopes.Contains(scope) && principal.HasScope(scope))
+            {
+                identity.AddClaim(new Claim(AppClaimTypes.Permission, permission));
+            }
         }
 
         return AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), SchemeName));

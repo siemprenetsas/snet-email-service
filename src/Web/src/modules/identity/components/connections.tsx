@@ -17,6 +17,7 @@ import {
   CardDescription,
   CardFooter,
 } from '@/components/ui/card'
+import { permissionLabel } from '@/lib/permissions'
 import { useSession } from '../hooks/session'
 import { RevokeAccess } from './revoke-access'
 
@@ -27,13 +28,27 @@ const labels: Record<string, string> = {
   offline_access: 'Renovar el acceso sin conexión hasta por 30 días',
 }
 
-function AccessList({ scopes }: { scopes: string[] }) {
+function AccessList({
+  scopes,
+  permissions,
+}: {
+  scopes: string[]
+  permissions: string[]
+}) {
   return (
-    <ul className="text-muted-foreground list-inside list-disc text-sm">
-      {scopes.map((s) => (
-        <li key={s}>{labels[s] ?? s}</li>
-      ))}
-    </ul>
+    <div className="grid gap-2 text-sm">
+      <ul className="text-muted-foreground list-inside list-disc">
+        {scopes.map((s) => (
+          <li key={s}>{labels[s] ?? s}</li>
+        ))}
+      </ul>
+      {permissions.length > 0 && (
+        <p className="text-muted-foreground">
+          Con tus permisos podrá:{' '}
+          {permissions.map(permissionLabel).join(', ').toLowerCase()}.
+        </p>
+      )}
+    </div>
   )
 }
 
@@ -79,7 +94,13 @@ export function ConsentPage({ ticket }: { ticket: string }) {
           El agente solicita acceso a <strong>{tenant.name}</strong> con tu
           cuenta <strong>{user.email}</strong>.
         </p>
-        <AccessList scopes={data.scopes} />
+        <AccessList scopes={data.scopes} permissions={data.permissions} />
+        {data.permissions.length === 0 && (
+          <p role="alert" className="text-destructive text-sm">
+            Tu rol no permite ninguna de las acciones que solicita el agente. Si
+            continúas, la conexión será rechazada.
+          </p>
+        )}
         <p className="text-muted-foreground text-sm">
           Puedes revocar el acceso en Mis conexiones.
         </p>
@@ -141,7 +162,7 @@ export function ConnectionsPage() {
                 <p className="text-muted-foreground text-sm break-all">
                   {new URL(c.clientId).hostname}
                 </p>
-                <AccessList scopes={c.scopes} />
+                <AccessList scopes={c.scopes} permissions={c.permissions} />
                 <p className="text-muted-foreground text-sm">
                   Vence el {new Date(c.expiresAt).toLocaleString('es-CO')}
                 </p>

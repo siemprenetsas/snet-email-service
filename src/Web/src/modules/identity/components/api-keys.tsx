@@ -26,7 +26,7 @@ import {
 } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
 import { fieldErrors, toFormErrors } from '@/lib/form-errors'
-import { Permissions } from '@/lib/permissions'
+import { integrationPermissions, Permissions } from '@/lib/permissions'
 import { useSession } from '../hooks/session'
 import { RevokeAccess } from './revoke-access'
 
@@ -42,6 +42,11 @@ const schema = CreateApiKeyBody.extend({
 
 export function CreateKeyDialog() {
   const query = useQueryClient()
+  // Solo se ofrecen los permisos delegables que tiene quien crea la clave (el backend lo vuelve a validar).
+  const session = useSession()
+  const delegable = integrationPermissions.filter((p) =>
+    session.permissions.includes(p.permission),
+  )
   const [open, setOpen] = useState(false)
   const [secret, setSecret] = useState('')
   const form = useForm({
@@ -152,20 +157,24 @@ export function CreateKeyDialog() {
               {(field) => (
                 <fieldset className="grid gap-2">
                   <legend className="mb-2 text-sm font-medium">Permisos</legend>
-                  <Label>
-                    <input
-                      type="checkbox"
-                      checked={field.state.value.includes(
-                        Permissions.integrationRead,
-                      )}
-                      onChange={(e) =>
-                        field.handleChange(
-                          e.target.checked ? [Permissions.integrationRead] : [],
-                        )
-                      }
-                    />
-                    Consultar identidad y permisos
-                  </Label>
+                  {delegable.map(({ permission, label }) => (
+                    <Label key={permission}>
+                      <input
+                        type="checkbox"
+                        checked={field.state.value.includes(permission)}
+                        onChange={(e) =>
+                          field.handleChange(
+                            e.target.checked
+                              ? [...field.state.value, permission]
+                              : field.state.value.filter(
+                                  (p) => p !== permission,
+                                ),
+                          )
+                        }
+                      />
+                      {label}
+                    </Label>
+                  ))}
                   <FieldErrors errors={fieldErrors(field)} />
                 </fieldset>
               )}

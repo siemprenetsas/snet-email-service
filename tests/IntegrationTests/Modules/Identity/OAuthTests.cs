@@ -7,6 +7,8 @@ using System.Text.Json;
 using Core.Infrastructure.Auth;
 using Core.Modules.Identity;
 
+using Core.Modules.Identity.Contracts;
+using Core.Modules.Templates.Contracts;
 using IntegrationTests.Infrastructure;
 
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -68,6 +70,9 @@ public sealed class OAuthTests(ApiFactory factory) : IntegrationTest(factory)
         string ticket = QueryHelpers.ParseQuery(new Uri(browser.BaseAddress!, authorize.Headers.Location!).Query)["request"].ToString();
         var pending = await browser.GetFromJsonAsync<AuthorizationConsent.Response>("/api/v1/identity/consent/" + ticket, Ct);
         pending!.ClientId.ShouldBe(ClientId);
+
+        // El consentimiento muestra lo que el agente podrá hacer: permisos del Viewer ∩ scopes pedidos.
+        pending.Permissions.ShouldBe(canRead ? [IdentityPermissions.IntegrationRead, TemplatesPermissions.Read] : []);
         var stale = await browser.PostAsJsonAsync("/api/v1/identity/consent",
             new AuthorizationConsent.Request(ticket, true, member.UserId, Guid.NewGuid()), Ct);
         stale.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
@@ -80,6 +85,14 @@ public sealed class OAuthTests(ApiFactory factory) : IntegrationTest(factory)
         var result = QueryHelpers.ParseQuery(redirect.Headers.Location!.Query);
         result["iss"].ToString().ShouldBe("https://localhost:7450/");
         result["state"].ToString().ShouldBe("example");
+        if (!canRead)
+        {
+            // Sin ningún permiso que habiliten los scopes pedidos, no se crea una conexión inútil.
+            result["error"].ToString().ShouldBe("access_denied");
+            (await browser.GetFromJsonAsync<ListAuthorizedConnections.Response[]>("/api/v1/identity/connections", Ct))!.ShouldBeEmpty();
+            return;
+        }
+
         using var form = new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["grant_type"] = "authorization_code",

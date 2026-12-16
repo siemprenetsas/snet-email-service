@@ -11,6 +11,8 @@ using Microsoft.Extensions.Hosting;
 using OpenIddict.Abstractions;
 using OpenIddict.Server;
 
+using Core.Shared.Security;
+
 namespace Core.Infrastructure.Auth;
 
 internal sealed record OAuthOrigin(string Issuer)
@@ -20,7 +22,7 @@ internal sealed record OAuthOrigin(string Issuer)
 
 internal static class OAuthHosting
 {
-    private static readonly string[] SupportedScopes = ["mcp:read", "mcp:write", "mcp:send"];
+    private static readonly string[] SupportedScopes = IntegrationScopes.All;
 
     public static void AddOAuth(this IHostApplicationBuilder builder)
     {
@@ -47,7 +49,7 @@ internal static class OAuthHosting
                     .AllowAuthorizationCodeFlow().AllowRefreshTokenFlow()
                     .RequireProofKeyForCodeExchange()
                     .RegisterResources(origin.Resource)
-                    .RegisterScopes("mcp:read", "mcp:write", "mcp:send", "offline_access")
+                    .RegisterScopes([.. IntegrationScopes.All, "offline_access"])
                     .SetAccessTokenLifetime(TimeSpan.FromMinutes(15))
                     .SetRefreshTokenLifetime(TimeSpan.FromDays(30))
                     .DisableSlidingRefreshTokenExpiration()

@@ -10,6 +10,8 @@ using StackExchange.Redis;
 
 using static OpenIddict.Abstractions.OpenIddictConstants;
 
+using Core.Shared.Security;
+
 namespace Core.Infrastructure.Auth;
 
 internal sealed class CimdValidation(IClientMetadataResolver resolver, IOpenIddictApplicationManager applications,
@@ -22,7 +24,7 @@ internal sealed class CimdValidation(IClientMetadataResolver resolver, IOpenIddi
         var http = accessor.HttpContext!;
         if (!HttpMethods.IsGet(http.Request.Method) || !CimdResolver.IsClientUrl(request.ClientId) ||
             request.CodeChallengeMethod != "S256" || !request.GetResources().SequenceEqual([origin.Resource]) ||
-            !request.GetScopes().Any(s => s is "mcp:read" or "mcp:write" or "mcp:send"))
+            !request.GetScopes().Any(s => IntegrationScopes.All.Contains(s)))
         {
             context.Reject(Errors.InvalidRequest);
             return;
@@ -66,7 +68,8 @@ internal sealed class CimdValidation(IClientMetadataResolver resolver, IOpenIddi
                 Permissions.Prefixes.Resource + origin.Resource,
                 Permissions.Endpoints.Authorization, Permissions.Endpoints.Token, Permissions.Endpoints.Revocation,
                 Permissions.ResponseTypes.Code, Permissions.GrantTypes.AuthorizationCode,
-                Permissions.Prefixes.Scope + "mcp:read", Permissions.Prefixes.Scope + "mcp:write", Permissions.Prefixes.Scope + "mcp:send",
+                Permissions.Prefixes.Scope + IntegrationScopes.Read, Permissions.Prefixes.Scope + IntegrationScopes.Write,
+                Permissions.Prefixes.Scope + IntegrationScopes.Send,
             },
         };
         if (metadata.Refresh)
