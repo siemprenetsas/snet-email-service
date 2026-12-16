@@ -132,7 +132,7 @@ jobs:
         env:
           # Todas las pruebas salen de la misma IP: el límite de intentos de autenticación (20/min por defecto)
           # se sube solo en este despliegue efímero.
-          Parameters__auth-rate-limit: '1000'
+          AUTH_RATE_LIMIT: '1000'
 
       - name: Esperar a la Api
         run: |
