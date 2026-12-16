@@ -494,3 +494,5 @@ src/Web/.vite/
 # Aspire publish output
 aspire-output/
 
+# Almacenamiento local de archivos (Storage:Provider=Local en aspire run)
+.storage/

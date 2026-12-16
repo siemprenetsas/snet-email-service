@@ -1,16 +1,23 @@
 using Core.Infrastructure.Email;
 using Core.Infrastructure.Messaging;
 using Core.Infrastructure.Persistence;
+
 using JasperFx.Resources;
+
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Time.Testing;
+
 using Npgsql;
+
 using Respawn;
+
 using Testcontainers.PostgreSql;
+using Testcontainers.Redis;
+
 using Wolverine;
 using Wolverine.Postgresql;
 
@@ -24,6 +31,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         .WithDatabase(PersistenceExtensions.DatabaseName)
         .Build();
 
+    private readonly RedisContainer _redis = new RedisBuilder("redis:8.10").Build();
+
     private Respawner? _respawner;
 
     // Reloj controlado por los tests. Solo avanza (FakeTimeProvider no permite retroceder).
@@ -31,13 +40,16 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     public string ConnectionString => _postgres.GetConnectionString();
 
+    public string StorageRoot { get; } = Path.Combine(Path.GetTempPath(), "email-tests-storage-" + Guid.NewGuid().ToString("N"));
+
     public async ValueTask InitializeAsync()
     {
         // La cookie de sesión es siempre Secure: los clientes de prueba hablan HTTPS para que el CookieContainer
         // la reenvíe (TestServer simula el esquema).
         ClientOptions.BaseAddress = new Uri("https://localhost");
 
-        await _postgres.StartAsync();
+        await Task.WhenAll(_postgres.StartAsync(), _redis.StartAsync());
+        Environment.SetEnvironmentVariable("ConnectionStrings__redis", _redis.GetConnectionString());
 
         // La Api lee la cadena al construirse (Program.cs), antes de que apliquen los overrides del factory.
         Environment.SetEnvironmentVariable($"ConnectionStrings__{PersistenceExtensions.DatabaseName}", ConnectionString);
@@ -45,6 +57,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         // Límite alto: los tests inician muchas sesiones desde la misma IP. El test de rate limiting usa un host
         // derivado con un límite bajo.
         Environment.SetEnvironmentVariable("RateLimiting__Auth__PermitLimit", "100000");
+
+        // Almacenamiento local en una carpeta temporal propia de esta ejecución; el CDN se simula en /media.
+        Environment.SetEnvironmentVariable("Storage__Local__RootPath", StorageRoot);
+        Environment.SetEnvironmentVariable("Storage__Public__BaseUrl", "https://localhost/media");
 
         await using (var db = CreateDbContext())
         {
@@ -80,6 +96,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         await using var connection = new NpgsqlConnection(ConnectionString);
         await connection.OpenAsync();
         await _respawner!.ResetAsync(connection);
+        await _redis.ExecAsync(["redis-cli", "FLUSHDB"]);
         Emails.Clear();
     }
 
@@ -96,7 +113,12 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public override async ValueTask DisposeAsync()
     {
         await base.DisposeAsync();
+        await _redis.DisposeAsync();
         await _postgres.DisposeAsync();
+        if (Directory.Exists(StorageRoot))
+        {
+            Directory.Delete(StorageRoot, recursive: true);
+        }
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)

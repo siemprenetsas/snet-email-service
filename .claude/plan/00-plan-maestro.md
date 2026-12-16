@@ -201,10 +201,13 @@ flowchart TD
 
 | Área | Entregables |
 |---|---|
-| Backend | Template + TemplateVersion (borrador → publicada), Fluid en sandbox, validación de sintaxis y variables al guardar, caché del template parseado, vista previa renderizada con datos de ejemplo, `ITemplatesApi` (renderizar la versión publicada) |
-| Storage | `IFileStorage` (S3 en producción, disco en desarrollo) para imágenes de plantillas, con validación de tipo y tamaño |
-| Frontend | Listado, editor CodeMirror (HTML/Liquid) con vista previa en iframe aislado, historial de versiones, publicar |
-| MCP | `list_templates`, `get_template`, `create_template`, `update_template`, `render_template_preview`, resource `template://{id}`, prompt "redactar plantilla" |
+| Backend | Template + TemplateVersion (borrador → publicada, archivar y reactivar), Fluid en sandbox, validación de sintaxis y variables al guardar, caché del template parseado, vista previa renderizada con datos de ejemplo, `ITemplatesApi` (renderizar la versión publicada) |
+| Storage | `IFileStorage` con almacén público (S3 privado detrás de CloudFront con OAC, dominio propio del CDN) y privado; disco en desarrollo. Imágenes de plantillas validadas por firma, con tamaño máximo y cuota por tenant |
+| API pública | Paridad con MCP: listar, obtener, crear y editar plantillas, vista previa y publicar (`Idempotency-Key` en crear y publicar). Permisos delegables a integraciones por scope |
+| Frontend | Listado, editor CodeMirror (HTML/Liquid) con vista previa en iframe aislado, historial de versiones, publicar, biblioteca de imágenes |
+| MCP | `list_templates`, `get_template`, `create_template`, `update_template`, `render_template_preview`, `publish_template` (con confirmación), resource `template://{id}`, prompt `draft_template` |
+
+Detalle, decisiones y desviaciones en [fase-03-plantillas.md](fase-03-plantillas.md).
 
 ---
 
@@ -288,7 +291,7 @@ flowchart TD
 |---|---|
 | Seguridad | `security-audit` completa del código, revisión de headers y CSP, contenedores sin root, rotación de secretos, cifrado en reposo de las claves de Data Protection, MFA (TOTP) para cuentas de plataforma y tenants (diferido de F1; si se requiere antes, se adelanta a F9) |
 | Rendimiento | Prueba de carga del envío masivo (fan-out, rate limit, colas), índices y consultas, tamaño de lotes |
-| Infraestructura | Producción en Dokploy: PostgreSQL y Redis gestionados, backups y restauración probada, salida de SES sandbox, recursos SNS/SQS/S3 y configuration sets |
+| Infraestructura | Producción en Dokploy: PostgreSQL y Redis gestionados, backups y restauración probada, salida de SES sandbox, recursos SNS/SQS/S3 y configuration sets, CloudFront con OAC y el dominio del CDN de imágenes (automatización de lo que F3 configura a mano) |
 | Observabilidad | Exportación OTLP a un backend de producción, alertas (colas, errores, reputación) |
 | Calidad | Suite E2E completa en CI, despliegue a producción con aprobación manual |
 | Operación | Runbooks: incidentes de entregabilidad, cola de errores, restauración |

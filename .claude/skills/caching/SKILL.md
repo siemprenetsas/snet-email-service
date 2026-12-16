@@ -9,6 +9,10 @@ description: Caché con HybridCache (memoria L1 + Redis L2), claves por tenant, 
 - Una lectura frecuente y costosa con datos que cambian poco (configuración, catálogos, permisos resueltos).
 - Hay un cuello de botella medido; no caches por defecto.
 
+## Datos de integraciones
+
+`AddPlatformCache` configura HybridCache en Api y Worker. El documento público CIMD es global, se identifica por el hash de su URL y caduca en una hora como máximo. Los límites por credencial, la idempotencia y MRTR incluyen el tenant y la credencial. Usa las operaciones atómicas de Redis para reservas y consumo único.
+
 ## Reglas
 1. Usa solo `HybridCache` (inyectado). Redis es el L2 configurado por Aspire (`redis`).
 2. Clave: `"<module>:<entity>:<tenantId>:<id>"`. **Toda clave de datos de tenant incluye el tenantId**.
@@ -16,6 +20,7 @@ description: Caché con HybridCache (memoria L1 + Redis L2), claves por tenant, 
 4. Invalida en el mismo handler que modifica el dato, después de `SaveChangesAsync`: `RemoveAsync(key)` o `RemoveByTagAsync(tag)`.
 5. Expiración explícita (`HybridCacheEntryOptions.Expiration`); por defecto corta (≤ 10 min).
 6. Cachea DTOs serializables (records), nunca entidades EF ni objetos con referencias a DbContext.
+6b. Excepción: un objeto inmutable que no se puede serializar (por ejemplo, un árbol ya parseado) se cachea solo en memoria con `HybridCacheEntryFlags.DisableDistributedCache`. El tipo es `sealed` y lleva `[ImmutableObject(true)]` para que HybridCache reutilice la instancia; verifica que lo haga con un test. Comprueba antes de leer la caché que la fuente siga siendo válida (existe y pertenece al tenant) y no caches resultados vacíos.
 7. Redis también se usa para rate limiting distribuido, claves de idempotencia y backplane de SignalR; no lo uses como base de datos.
 8. Pasa el `CancellationToken` a `GetOrCreateAsync`.
 

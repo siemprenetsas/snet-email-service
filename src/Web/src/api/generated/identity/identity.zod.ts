@@ -78,6 +78,105 @@ export const LoginResponse = zod.object({
 export const LogoutResponse = zod.void()
 
 /**
+ * @summary Consulta la autorización solicitada
+ */
+export const GetAuthorizationConsentParams = zod.object({
+  "ticket": zod.string()
+})
+
+export const GetAuthorizationConsentResponse = zod.object({
+  "clientId": zod.string(),
+  "clientName": zod.string(),
+  "scopes": zod.array(zod.string()),
+  "permissions": zod.array(zod.string())
+})
+
+/**
+ * @summary Aprueba o rechaza la conexión
+ */
+export const DecideAuthorizationConsentBody = zod.object({
+  "ticket": zod.string(),
+  "approved": zod.boolean(),
+  "expectedUser": zod.uuid(),
+  "expectedTenant": zod.uuid()
+})
+
+export const DecideAuthorizationConsentResponse = zod.object({
+  "url": zod.string()
+})
+
+/**
+ * @summary Lista mis conexiones autorizadas
+ */
+export const ListAuthorizedConnectionsResponseItem = zod.object({
+  "id": zod.uuid(),
+  "clientId": zod.string(),
+  "clientName": zod.string(),
+  "scopes": zod.array(zod.string()),
+  "permissions": zod.array(zod.string()),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "expiresAt": zod.iso.datetime({"offset":true})
+})
+export const ListAuthorizedConnectionsResponse = zod.array(ListAuthorizedConnectionsResponseItem)
+
+/**
+ * @summary Revoca una conexión y sus tokens
+ */
+export const RevokeAuthorizedConnectionParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const RevokeAuthorizedConnectionResponse = zod.void()
+
+/**
+ * @summary Crea una clave de integración
+ */
+export const CreateApiKeyBody = zod.object({
+  "name": zod.string(),
+  "permissions": zod.array(zod.string()),
+  "expiresAt": zod.iso.datetime({"offset":true}).nullable()
+})
+
+export const CreateApiKeyResponse = zod.object({
+  "id": zod.uuid(),
+  "secret": zod.string()
+})
+
+/**
+ * @summary Lista las claves del tenant
+ */
+export const ListApiKeysResponseItem = zod.object({
+  "id": zod.uuid(),
+  "name": zod.string(),
+  "prefix": zod.string(),
+  "permissions": zod.array(zod.string()),
+  "createdAt": zod.iso.datetime({"offset":true}),
+  "expiresAt": zod.iso.datetime({"offset":true}).nullable(),
+  "revokedAt": zod.iso.datetime({"offset":true}).nullable()
+})
+export const ListApiKeysResponse = zod.array(ListApiKeysResponseItem)
+
+/**
+ * @summary Revoca una clave del tenant
+ */
+export const RevokeApiKeyParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const RevokeApiKeyResponse = zod.void()
+
+/**
+ * @summary Consulta la identidad y los permisos de la integración
+ */
+export const GetIntegrationIdentityResponse = zod.object({
+  "tenantId": zod.uuid(),
+  "tenantName": zod.string(),
+  "credentialType": zod.string(),
+  "credentialId": zod.string(),
+  "permissions": zod.array(zod.string())
+})
+
+/**
  * @summary Cambia el tenant activo de la sesión
  */
 export const SwitchTenantBody = zod.object({

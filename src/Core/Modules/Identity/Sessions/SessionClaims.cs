@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Security.Claims;
+using Core.Modules.Identity.Contracts;
 using Core.Modules.Tenants.Contracts;
 using Core.Shared.Security;
 
@@ -43,7 +44,9 @@ internal sealed class SessionClaims(PlatformQueries platform, ITenantsApi tenant
             claims.Add(new Claim(
                 AppClaimTypes.ImpersonationExpiresAt,
                 impersonation.ExpiresAt.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture)));
+            // Las credenciales persistentes requieren una membresía real, incluso durante una sesión de soporte.
             permissions.UnionWith(RolePermissions.For(TenantRole.Admin));
+            permissions.ExceptWith([IdentityPermissions.ApiKeysManage, IdentityPermissions.ConnectionsManage, IdentityPermissions.IntegrationRead]);
         }
         else if (tenantId is Guid selected)
         {

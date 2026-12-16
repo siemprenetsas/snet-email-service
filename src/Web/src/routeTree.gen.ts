@@ -19,8 +19,13 @@ import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as AuthResetPasswordRouteImport } from './routes/_auth/reset-password'
 import { Route as AuthSetupRouteImport } from './routes/_auth/setup'
 import { Route as AppAccountPasswordRouteImport } from './routes/_app/account/password'
+import { Route as AppOauthConsentRouteImport } from './routes/_app/oauth/consent'
 import { Route as AppPlatformTenantsRouteImport } from './routes/_app/platform/tenants'
+import { Route as AppSettingsApiKeysRouteImport } from './routes/_app/settings/api-keys'
+import { Route as AppSettingsConnectionsRouteImport } from './routes/_app/settings/connections'
 import { Route as AppSettingsMembersRouteImport } from './routes/_app/settings/members'
+import { Route as AppTemplatesIndexRouteImport } from './routes/_app/templates/index'
+import { Route as AppTemplatesTemplateIdRouteImport } from './routes/_app/templates/$templateId'
 import { Route as AuthInvitationsAcceptRouteImport } from './routes/_auth/invitations/accept'
 
 const AppRoute = AppRouteImport.update({
@@ -71,14 +76,39 @@ const AppAccountPasswordRoute = AppAccountPasswordRouteImport.update({
   path: '/account/password',
   getParentRoute: () => AppRoute,
 } as any)
+const AppOauthConsentRoute = AppOauthConsentRouteImport.update({
+  id: '/oauth/consent',
+  path: '/oauth/consent',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppPlatformTenantsRoute = AppPlatformTenantsRouteImport.update({
   id: '/platform/tenants',
   path: '/platform/tenants',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSettingsApiKeysRoute = AppSettingsApiKeysRouteImport.update({
+  id: '/settings/api-keys',
+  path: '/settings/api-keys',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsConnectionsRoute = AppSettingsConnectionsRouteImport.update({
+  id: '/settings/connections',
+  path: '/settings/connections',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsMembersRoute = AppSettingsMembersRouteImport.update({
   id: '/settings/members',
   path: '/settings/members',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTemplatesIndexRoute = AppTemplatesIndexRouteImport.update({
+  id: '/templates/',
+  path: '/templates/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTemplatesTemplateIdRoute = AppTemplatesTemplateIdRouteImport.update({
+  id: '/templates/$templateId',
+  path: '/templates/$templateId',
   getParentRoute: () => AppRoute,
 } as any)
 const AuthInvitationsAcceptRoute = AuthInvitationsAcceptRouteImport.update({
@@ -96,9 +126,14 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof AuthResetPasswordRoute
   '/setup': typeof AuthSetupRoute
   '/account/password': typeof AppAccountPasswordRoute
+  '/oauth/consent': typeof AppOauthConsentRoute
   '/platform/tenants': typeof AppPlatformTenantsRoute
+  '/settings/api-keys': typeof AppSettingsApiKeysRoute
+  '/settings/connections': typeof AppSettingsConnectionsRoute
   '/settings/members': typeof AppSettingsMembersRoute
+  '/templates/$templateId': typeof AppTemplatesTemplateIdRoute
   '/invitations/accept': typeof AuthInvitationsAcceptRoute
+  '/templates/': typeof AppTemplatesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
@@ -109,9 +144,14 @@ export interface FileRoutesByTo {
   '/reset-password': typeof AuthResetPasswordRoute
   '/setup': typeof AuthSetupRoute
   '/account/password': typeof AppAccountPasswordRoute
+  '/oauth/consent': typeof AppOauthConsentRoute
   '/platform/tenants': typeof AppPlatformTenantsRoute
+  '/settings/api-keys': typeof AppSettingsApiKeysRoute
+  '/settings/connections': typeof AppSettingsConnectionsRoute
   '/settings/members': typeof AppSettingsMembersRoute
+  '/templates/$templateId': typeof AppTemplatesTemplateIdRoute
   '/invitations/accept': typeof AuthInvitationsAcceptRoute
+  '/templates': typeof AppTemplatesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -125,9 +165,14 @@ export interface FileRoutesById {
   '/_auth/setup': typeof AuthSetupRoute
   '/_app/': typeof AppIndexRoute
   '/_app/account/password': typeof AppAccountPasswordRoute
+  '/_app/oauth/consent': typeof AppOauthConsentRoute
   '/_app/platform/tenants': typeof AppPlatformTenantsRoute
+  '/_app/settings/api-keys': typeof AppSettingsApiKeysRoute
+  '/_app/settings/connections': typeof AppSettingsConnectionsRoute
   '/_app/settings/members': typeof AppSettingsMembersRoute
+  '/_app/templates/$templateId': typeof AppTemplatesTemplateIdRoute
   '/_auth/invitations/accept': typeof AuthInvitationsAcceptRoute
+  '/_app/templates/': typeof AppTemplatesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -140,9 +185,14 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/setup'
     | '/account/password'
+    | '/oauth/consent'
     | '/platform/tenants'
+    | '/settings/api-keys'
+    | '/settings/connections'
     | '/settings/members'
+    | '/templates/$templateId'
     | '/invitations/accept'
+    | '/templates/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -153,9 +203,14 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/setup'
     | '/account/password'
+    | '/oauth/consent'
     | '/platform/tenants'
+    | '/settings/api-keys'
+    | '/settings/connections'
     | '/settings/members'
+    | '/templates/$templateId'
     | '/invitations/accept'
+    | '/templates'
   id:
     | '__root__'
     | '/_app'
@@ -168,9 +223,14 @@ export interface FileRouteTypes {
     | '/_auth/setup'
     | '/_app/'
     | '/_app/account/password'
+    | '/_app/oauth/consent'
     | '/_app/platform/tenants'
+    | '/_app/settings/api-keys'
+    | '/_app/settings/connections'
     | '/_app/settings/members'
+    | '/_app/templates/$templateId'
     | '/_auth/invitations/accept'
+    | '/_app/templates/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -250,6 +310,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAccountPasswordRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/oauth/consent': {
+      id: '/_app/oauth/consent'
+      path: '/oauth/consent'
+      fullPath: '/oauth/consent'
+      preLoaderRoute: typeof AppOauthConsentRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/platform/tenants': {
       id: '/_app/platform/tenants'
       path: '/platform/tenants'
@@ -257,11 +324,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPlatformTenantsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/api-keys': {
+      id: '/_app/settings/api-keys'
+      path: '/settings/api-keys'
+      fullPath: '/settings/api-keys'
+      preLoaderRoute: typeof AppSettingsApiKeysRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings/connections': {
+      id: '/_app/settings/connections'
+      path: '/settings/connections'
+      fullPath: '/settings/connections'
+      preLoaderRoute: typeof AppSettingsConnectionsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/members': {
       id: '/_app/settings/members'
       path: '/settings/members'
       fullPath: '/settings/members'
       preLoaderRoute: typeof AppSettingsMembersRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/templates/': {
+      id: '/_app/templates/'
+      path: '/templates'
+      fullPath: '/templates/'
+      preLoaderRoute: typeof AppTemplatesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/templates/$templateId': {
+      id: '/_app/templates/$templateId'
+      path: '/templates/$templateId'
+      fullPath: '/templates/$templateId'
+      preLoaderRoute: typeof AppTemplatesTemplateIdRouteImport
       parentRoute: typeof AppRoute
     }
     '/_auth/invitations/accept': {
@@ -279,8 +374,13 @@ interface AppRouteChildren {
   AppSelectTenantRoute: typeof AppSelectTenantRoute
   AppIndexRoute: typeof AppIndexRoute
   AppAccountPasswordRoute: typeof AppAccountPasswordRoute
+  AppOauthConsentRoute: typeof AppOauthConsentRoute
   AppPlatformTenantsRoute: typeof AppPlatformTenantsRoute
+  AppSettingsApiKeysRoute: typeof AppSettingsApiKeysRoute
+  AppSettingsConnectionsRoute: typeof AppSettingsConnectionsRoute
   AppSettingsMembersRoute: typeof AppSettingsMembersRoute
+  AppTemplatesTemplateIdRoute: typeof AppTemplatesTemplateIdRoute
+  AppTemplatesIndexRoute: typeof AppTemplatesIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -288,8 +388,13 @@ const AppRouteChildren: AppRouteChildren = {
   AppSelectTenantRoute: AppSelectTenantRoute,
   AppIndexRoute: AppIndexRoute,
   AppAccountPasswordRoute: AppAccountPasswordRoute,
+  AppOauthConsentRoute: AppOauthConsentRoute,
   AppPlatformTenantsRoute: AppPlatformTenantsRoute,
+  AppSettingsApiKeysRoute: AppSettingsApiKeysRoute,
+  AppSettingsConnectionsRoute: AppSettingsConnectionsRoute,
   AppSettingsMembersRoute: AppSettingsMembersRoute,
+  AppTemplatesTemplateIdRoute: AppTemplatesTemplateIdRoute,
+  AppTemplatesIndexRoute: AppTemplatesIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

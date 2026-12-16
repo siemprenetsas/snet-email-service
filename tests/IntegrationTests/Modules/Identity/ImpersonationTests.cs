@@ -27,6 +27,8 @@ public sealed class ImpersonationTests(ApiFactory factory) : IntegrationTest(fac
         var session = await started.Content.ReadFromJsonAsync<SessionResponse>(Ct);
         session!.Impersonation!.TenantId.ShouldBe(tenantId);
         session.Tenant!.Role.ShouldBe("Admin");
+        (await superAdmin.GetAsync("/api/v1/identity/api-keys", Ct)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        (await superAdmin.GetAsync("/api/v1/identity/connections", Ct)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
 
         var changed = await superAdmin.PutAsJsonAsync(
             $"/api/v1/identity/members/{viewer.MembershipId}/role", new ChangeMemberRole.Request("Editor"), Ct);

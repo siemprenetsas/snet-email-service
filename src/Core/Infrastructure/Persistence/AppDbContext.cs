@@ -1,7 +1,12 @@
 using System.Linq.Expressions;
+
+using OpenIddict.EntityFrameworkCore.Models;
+
 using Core.Shared;
+
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+
 using Wolverine.EntityFrameworkCore;
 
 namespace Core.Infrastructure.Persistence;
@@ -33,6 +38,12 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, ITenant
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.UseOpenIddict();
+        modelBuilder.Entity<OpenIddictEntityFrameworkCoreApplication>().ToTable("oauth_applications")
+            .Property(x => x.ClientId).HasMaxLength(1024);
+        modelBuilder.Entity<OpenIddictEntityFrameworkCoreAuthorization>().ToTable("oauth_authorizations");
+        modelBuilder.Entity<OpenIddictEntityFrameworkCoreScope>().ToTable("oauth_scopes");
+        modelBuilder.Entity<OpenIddictEntityFrameworkCoreToken>().ToTable("oauth_tokens");
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
 
         ApplyEntityConventions(modelBuilder);

@@ -9,7 +9,13 @@ import {
 } from '@faker-js/faker';
 
 import type {
+  AuthorizationConsentContinuation,
+  AuthorizationConsentResponse,
+  CreateApiKeyResponse,
+  GetIntegrationIdentityResponse,
   InviteMemberResponse,
+  ListApiKeysResponse,
+  ListAuthorizedConnectionsResponse,
   ListInvitationsItem,
   ListMembersItem,
   LookupInvitationResponse,
@@ -35,6 +41,18 @@ export const getLoginResponseSessionTenantMock = (overrideResponse: Partial<Sess
 export const getLoginResponseSessionImpersonationMock = (overrideResponse: Partial<SessionImpersonation> = {}): SessionImpersonation => ({...{tenantId: faker.string.uuid(), tenantName: faker.string.alpha({length: {min: 10, max: 20}}), expiresAt: faker.date.past().toISOString().slice(0, 19) + 'Z'}, ...overrideResponse});
 
 export const getLoginResponseMock = (overrideResponse: Partial<Extract<SessionResponse, object>> = {}): SessionResponse => ({isAuthenticated: faker.datatype.boolean(), setupRequired: faker.datatype.boolean(), user: faker.helpers.arrayElement([null,{...getLoginResponseSessionUserMock()},]), tenant: faker.helpers.arrayElement([null,{...getLoginResponseSessionTenantMock()},]), permissions: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), memberships: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({tenantId: faker.string.uuid(), tenantName: faker.string.alpha({length: {min: 10, max: 20}}), role: faker.string.alpha({length: {min: 10, max: 20}})})), impersonation: faker.helpers.arrayElement([null,{...getLoginResponseSessionImpersonationMock()},]), ...overrideResponse})
+
+export const getGetAuthorizationConsentResponseMock = (overrideResponse: Partial<Extract<AuthorizationConsentResponse, object>> = {}): AuthorizationConsentResponse => ({clientId: faker.string.alpha({length: {min: 10, max: 20}}), clientName: faker.string.alpha({length: {min: 10, max: 20}}), scopes: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), permissions: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), ...overrideResponse})
+
+export const getDecideAuthorizationConsentResponseMock = (overrideResponse: Partial<Extract<AuthorizationConsentContinuation, object>> = {}): AuthorizationConsentContinuation => ({url: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+
+export const getListAuthorizedConnectionsResponseMock = (overrideResponse?: ListAuthorizedConnectionsResponse[]): ListAuthorizedConnectionsResponse[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.string.uuid(), clientId: faker.string.alpha({length: {min: 10, max: 20}}), clientName: faker.string.alpha({length: {min: 10, max: 20}}), scopes: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), permissions: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', expiresAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})))
+
+export const getCreateApiKeyResponseMock = (overrideResponse: Partial<Extract<CreateApiKeyResponse, object>> = {}): CreateApiKeyResponse => ({id: faker.string.uuid(), secret: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+
+export const getListApiKeysResponseMock = (overrideResponse?: ListApiKeysResponse[]): ListApiKeysResponse[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.string.uuid(), name: faker.string.alpha({length: {min: 10, max: 20}}), prefix: faker.string.alpha({length: {min: 10, max: 20}}), permissions: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', expiresAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null]), revokedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z', null])})))
+
+export const getGetIntegrationIdentityResponseMock = (overrideResponse: Partial<Extract<GetIntegrationIdentityResponse, object>> = {}): GetIntegrationIdentityResponse => ({tenantId: faker.string.uuid(), tenantName: faker.string.alpha({length: {min: 10, max: 20}}), credentialType: faker.string.alpha({length: {min: 10, max: 20}}), credentialId: faker.string.alpha({length: {min: 10, max: 20}}), permissions: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), ...overrideResponse})
 
 export const getSwitchTenantResponseSessionUserMock = (overrideResponse: Partial<SessionUser> = {}): SessionUser => ({...{id: faker.string.uuid(), email: faker.string.alpha({length: {min: 10, max: 20}}), displayName: faker.string.alpha({length: {min: 10, max: 20}}), isPlatformAdmin: faker.datatype.boolean()}, ...overrideResponse});
 

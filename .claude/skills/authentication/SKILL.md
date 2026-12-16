@@ -28,6 +28,10 @@ description: Autenticación con ASP.NET Core Identity (cookies para la SPA), API
 12. Cabeceras de seguridad en todas las respuestas (`SecurityHeadersMiddleware`): CSP sin `unsafe-inline` en scripts, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options: DENY` y HSTS fuera de Development.
 13. Todo evento de autenticación se audita como evento de seguridad (ver `auditing`). `ForgotPassword` responde siempre 202: no revela si el correo existe.
 
+## Integraciones de F2
+
+Solo Admin gestiona las claves del tenant, que sobreviven a la salida del creador. Cada miembro gestiona sus conexiones OAuth personales. El recurso OAuth es `{origen}/mcp`. Exige PKCE S256 y consentimiento explícito con ticket y cookie de cinco minutos. El token de acceso dura 15 minutos. La renovación requiere `offline_access`, rota en cada uso y termina a los 30 días del consentimiento. Verifica `OAuthAccess` tanto en el intercambio como al autenticar cada llamada.
+
 ## Ejemplo
 ```csharp
 services.AddOpenIddict()

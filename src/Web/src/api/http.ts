@@ -5,6 +5,7 @@ export type ProblemDetails = {
   title?: string
   status?: number
   detail?: string
+  code?: string
   errors?: Record<string, string[]>
 }
 
@@ -12,6 +13,8 @@ export class ApiError extends Error {
   readonly status: number
   readonly title: string
   readonly detail: string | undefined
+  // Código estable del error (extensión `code` del ProblemDetails), por ejemplo "templates.template.stale".
+  readonly code: string | undefined
   readonly errors: Record<string, string[]>
 
   constructor(status: number, problem: ProblemDetails) {
@@ -20,6 +23,7 @@ export class ApiError extends Error {
     this.status = status
     this.title = problem.title ?? `Error ${status}`
     this.detail = problem.detail
+    this.code = problem.code
     this.errors = problem.errors ?? {}
   }
 }

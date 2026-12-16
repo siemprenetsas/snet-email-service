@@ -9,6 +9,12 @@ description: Autorización por permisos (constantes por módulo, roles fijos Adm
 - Crear un endpoint, tool MCP o pantalla que requiera control de acceso.
 - Agregar un permiso nuevo o cambiar qué rol lo tiene.
 
+## Permisos de integración
+
+`identity.apikeys.manage` corresponde a Admin. `identity.connections.manage` e `identity.integration.read` corresponden a Admin, Editor y Viewer.
+
+Los permisos que se pueden dar a integraciones están en `PermissionDelegation` (módulo Identity): un mapa permiso → scope (`mcp:read` para lecturas, `mcp:write` para crear y editar, `mcp:send` para acciones masivas). Una API key recibe los permisos elegidos que tenga quien la crea; una conexión OAuth, los permisos de su rol cuyo scope se concedió. Si el consentimiento no deja ningún permiso, la autorización se rechaza (`access_denied`). Un permiso nuevo para integraciones se agrega a ese mapa y a la lista de la UI (`integrationPermissions`); los de administración (miembros, claves) nunca se delegan.
+
 ## Reglas
 1. El código autoriza **siempre por permiso**, nunca por rol.
 2. Permisos como constantes en `Modules/<M>/Contracts/<Module>Permissions.cs` con formato `"<module>.<acción>"` o `"<module>.<recurso>.<acción>"` (`projects.read`, `identity.members.invite`). Los de plataforma empiezan con `platform.` (`platform.tenants.create`).

@@ -9,6 +9,10 @@ description: Orquestación local con .NET Aspire (AppHost: postgres, redis, mail
 - Agregar o cambiar un recurso (base de datos, caché, contenedor auxiliar).
 - Agregar un proyecto nuevo al AppHost o cambiar dependencias de arranque.
 
+## OAuth local
+
+Ejecuta `npm run build` en `src/Web` antes de iniciar Aspire para probar la SPA de consentimiento en el origen de la API, `https://localhost:7450`. El compose local expone `https://localhost:8443` en loopback con un certificado autofirmado.
+
 ## Reglas
 1. Todo recurso de desarrollo se declara en `src/AppHost/AppHost.cs`. Nombres fijos: `postgres`, `appdb`, `redis`, `mailpit`, `migrations`, `api`, `worker`, `web`.
 2. Contenedores con datos usan `WithDataVolume()` y versión de imagen fija (`WithImageTag`: postgres `18.6`, redis `8.10`). Los tests de integración usan la misma imagen de postgres.

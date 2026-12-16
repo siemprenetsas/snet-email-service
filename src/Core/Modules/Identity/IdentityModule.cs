@@ -1,4 +1,6 @@
 using Core.Infrastructure.Http;
+using Core.Shared.Http;
+using Microsoft.AspNetCore.Authentication;
 using Core.Infrastructure.Persistence;
 using Core.Modules.Identity.Sessions;
 using Core.Shared;
@@ -15,7 +17,7 @@ namespace Core.Modules.Identity;
 
 // Identidad y sesiones (ver skills `authentication` y `authorization`): ASP.NET Core Identity con cookie para la
 // SPA, membresías por tenant, invitaciones, setup inicial y suplantación.
-internal sealed class IdentityModule : IModule
+internal sealed class IdentityModule(bool api = false) : IModule
 {
     public void AddServices(IServiceCollection services, IConfiguration configuration)
     {
@@ -25,8 +27,19 @@ internal sealed class IdentityModule : IModule
             .ValidateOnStart();
 
         AddIdentity(services);
+        if (api)
+        {
+            services.AddScoped<AuthorizationConsent.Handler>();
+            services.AddScoped<ListAuthorizedConnections.Handler>();
+            services.AddScoped<RevokeAuthorizedConnection.Handler>();
+        }
+        services.AddScoped<CreateApiKey.Handler>();
+        services.AddScoped<ListApiKeys.Handler>();
+        services.AddScoped<RevokeApiKey.Handler>();
+        services.AddScoped<GetIntegrationIdentity.Handler>();
 
         services.AddScoped<PlatformQueries>();
+        services.AddScoped<Contracts.IIdentityApi, IdentityApi>();
         services.AddScoped<SessionSelection>();
         services.AddScoped<SessionClaims>();
         services.AddScoped<SessionSignIn>();
@@ -57,6 +70,14 @@ internal sealed class IdentityModule : IModule
     {
         RouteGroupBuilder group = app.MapGroup("/api/v1/identity").WithTags("Identity");
         GetSession.Map(group);
+        OAuthEndpoints.Map(app);
+        AuthorizationConsent.Map(group);
+        ListAuthorizedConnections.Map(group);
+        RevokeAuthorizedConnection.Map(group);
+        CreateApiKey.Map(group);
+        ListApiKeys.Map(group);
+        RevokeApiKey.Map(group);
+        GetIntegrationIdentity.Map(group);
         Login.Map(group);
         Logout.Map(group);
         SwitchTenant.Map(group);
@@ -107,7 +128,28 @@ internal sealed class IdentityModule : IModule
 
         services.Configure<DataProtectionTokenProviderOptions>(options => options.TokenLifespan = TimeSpan.FromHours(2));
 
-        services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
+        var authentication = services.AddAuthentication("Platform");
+        authentication.AddIdentityCookies();
+        services.AddScoped<OAuthAccess>();
+        authentication.AddScheme<AuthenticationSchemeOptions, OAuthAuthentication>(OAuthAuthentication.SchemeName, null);
+        authentication.AddScheme<AuthenticationSchemeOptions, ApiKeyAuthentication>(ApiKeyAuthentication.SchemeName, null);
+        authentication.AddPolicyScheme("Platform", null, options =>
+            options.ForwardDefaultSelector = context =>
+            {
+                if (context.Request.Path.StartsWithSegments("/mcp") &&
+                    !context.Request.Headers.Authorization.ToString().StartsWith("Bearer sk_", StringComparison.OrdinalIgnoreCase))
+                {
+                    return OAuthAuthentication.SchemeName;
+                }
+
+                // Endpoints públicos: API key si llega una credencial Bearer; si no, la cookie de la SPA.
+                if (PublicIntegration.IsIntegrationRequest(context) || context.Request.Path.StartsWithSegments("/mcp"))
+                {
+                    return ApiKeyAuthentication.SchemeName;
+                }
+
+                return IdentityConstants.ApplicationScheme;
+            });
         services.ConfigureApplicationCookie(options =>
         {
             options.Cookie.Name = "email_session";

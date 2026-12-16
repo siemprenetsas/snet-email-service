@@ -11,19 +11,21 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
 
-// Confirmación de una acción destructiva (quitar miembro, revocar invitación).
+// Confirmación de una acción destructiva (quitar miembro, revocar invitación) o de alto impacto (publicar).
 export function ConfirmAction({
   trigger,
   title,
   description,
   confirmLabel,
   onConfirm,
+  variant = 'destructive',
 }: {
   trigger: ReactNode
   title: string
   description: string
   confirmLabel: string
   onConfirm: () => void
+  variant?: 'default' | 'destructive'
 }) {
   return (
     <AlertDialog>
@@ -35,7 +37,7 @@ export function ConfirmAction({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancelar</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" onClick={onConfirm}>
+          <AlertDialogAction variant={variant} onClick={onConfirm}>
             {confirmLabel}
           </AlertDialogAction>
         </AlertDialogFooter>

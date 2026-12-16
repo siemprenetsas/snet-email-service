@@ -9,6 +9,10 @@ description: Configuración con Options pattern validado al arrancar, secretos f
 - Un valor que cambia por entorno (límites, URLs, credenciales, feature switches).
 - Agregar un servicio externo que necesita configuración.
 
+## Configuración de integraciones
+
+Ver [F2](../../plan/fase-02-integraciones.md) para `OAuth:Issuer`, certificados de firma y cifrado, límites distribuidos e idempotencia. Usa un origen HTTPS público estable en producción. Inyecta los certificados y sus contraseñas mediante secretos del entorno.
+
 ## Reglas
 1. Una clase `sealed class <Area>Options` por sección, con `const string SectionName`, propiedades `init` y DataAnnotations.
 2. Registro: `services.AddOptions<T>().BindConfiguration(T.SectionName).ValidateDataAnnotations().ValidateOnStart()`. Validaciones complejas con `IValidateOptions<T>`.

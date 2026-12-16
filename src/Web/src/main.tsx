@@ -29,6 +29,11 @@ declare module '@tanstack/react-router' {
   interface Register {
     router: typeof router
   }
+
+  // `wide`: la pantalla usa todo el ancho (editores con vista previa al lado).
+  interface StaticDataRouteOption {
+    wide?: boolean
+  }
 }
 
 createRoot(document.getElementById('root')!).render(

@@ -1,6 +1,8 @@
 using Core.Modules.Identity;
 using Core.Modules.Identity.Contracts;
+using Core.Modules.Templates.Contracts;
 using Core.Modules.Tenants.Contracts;
+using Core.Shared.Security;
 
 namespace UnitTests.Modules.Identity;
 
@@ -9,16 +11,20 @@ public sealed class RolePermissionsTests
     [Fact]
     public void Admin_HasEveryMembersPermission() =>
         RolePermissions.For(TenantRole.Admin).ShouldBe(
-            [IdentityPermissions.MembersRead, IdentityPermissions.MembersInvite, IdentityPermissions.MembersManage],
+            [IdentityPermissions.MembersRead, IdentityPermissions.MembersInvite, IdentityPermissions.MembersManage,
+                IdentityPermissions.ApiKeysManage, IdentityPermissions.ConnectionsManage, IdentityPermissions.IntegrationRead,
+                TemplatesPermissions.Read, TemplatesPermissions.Write],
             ignoreOrder: true);
 
     [Fact]
     public void Editor_CanOnlyReadMembers() =>
-        RolePermissions.For(TenantRole.Editor).ShouldBe([IdentityPermissions.MembersRead]);
+        RolePermissions.For(TenantRole.Editor).ShouldBe([IdentityPermissions.MembersRead, IdentityPermissions.ConnectionsManage,
+            IdentityPermissions.IntegrationRead, TemplatesPermissions.Read, TemplatesPermissions.Write]);
 
     [Fact]
     public void Viewer_HasNoMembersPermission() =>
-        RolePermissions.For(TenantRole.Viewer).ShouldBeEmpty();
+        RolePermissions.For(TenantRole.Viewer).ShouldBe([IdentityPermissions.ConnectionsManage, IdentityPermissions.IntegrationRead,
+            TemplatesPermissions.Read]);
 
     [Fact]
     public void TenantRoles_NeverGrantPlatformPermissions()
@@ -38,4 +44,27 @@ public sealed class RolePermissionsTests
     [Fact]
     public void RegularUser_HasNoPlatformPermissions() =>
         RolePermissions.For(PlatformRole.None).ShouldBeEmpty();
+
+    [Fact]
+    public void Integrations_OnlyReceivePermissionsEnabledByTheirScopes()
+    {
+        string[] admin = [.. RolePermissions.For(TenantRole.Admin)];
+
+        PermissionDelegation.Grant([IntegrationScopes.Read], admin)
+            .ShouldBe([IdentityPermissions.IntegrationRead, TemplatesPermissions.Read], ignoreOrder: true);
+        PermissionDelegation.Grant([IntegrationScopes.Read, IntegrationScopes.Write], admin)
+            .ShouldBe([IdentityPermissions.IntegrationRead, TemplatesPermissions.Read, TemplatesPermissions.Write], ignoreOrder: true);
+        PermissionDelegation.Grant([IntegrationScopes.Write], RolePermissions.For(TenantRole.Viewer)).ShouldBeEmpty();
+        PermissionDelegation.Grant([IntegrationScopes.Send], admin).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Integrations_NeverReceiveAdministrationPermissions()
+    {
+        PermissionDelegation.IsDelegable(IdentityPermissions.ApiKeysManage).ShouldBeFalse();
+        PermissionDelegation.IsDelegable(IdentityPermissions.MembersManage).ShouldBeFalse();
+        PermissionDelegation.IsDelegable(IdentityPermissions.ConnectionsManage).ShouldBeFalse();
+        PermissionDelegation.Delegable.ShouldBe(
+            [IdentityPermissions.IntegrationRead, TemplatesPermissions.Read, TemplatesPermissions.Write], ignoreOrder: true);
+    }
 }

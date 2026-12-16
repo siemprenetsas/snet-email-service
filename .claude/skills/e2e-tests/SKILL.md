@@ -9,6 +9,10 @@ description: Pruebas end-to-end con Playwright de los flujos críticos contra la
 - Al construir o cambiar un flujo crítico (login, crear y editar un recurso principal, permisos, cambio de tenant).
 - No para validar detalles de un componente: eso es `frontend-tests`.
 
+## Integraciones de F2
+
+`api-keys.spec.ts` prueba creación, consulta y revocación contra el compose. Para consentimiento OAuth compila `src/Web/dist`, instala Chromium con Playwright y ejecuta `dotnet test --project tests/IntegrationTests --filter-class '*OAuthBrowserTests'` desde la raíz con `E2E_OAUTH=1`. El servidor Kestrel de prueba sustituye únicamente el origen CIMD por metadatos controlados.
+
 ## Reglas
 1. Tests en `src/Web/e2e/<flujo>.spec.ts`; configuración en `src/Web/playwright.config.ts`.
 2. Corren contra la app completa: con `aspire run` (Vite en `http://localhost:5173`, el valor por defecto) o contra el docker-compose local (`aspire deploy --environment local`, `E2E_BASE_URL=http://localhost:8180`). En CI corren contra el compose. No levantes servidores falsos.
