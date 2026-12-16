@@ -40,6 +40,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     public string ConnectionString => _postgres.GetConnectionString();
 
+    public string StorageRoot { get; } = Path.Combine(Path.GetTempPath(), "email-tests-storage-" + Guid.NewGuid().ToString("N"));
+
     public async ValueTask InitializeAsync()
     {
         // La cookie de sesión es siempre Secure: los clientes de prueba hablan HTTPS para que el CookieContainer
@@ -55,6 +57,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         // Límite alto: los tests inician muchas sesiones desde la misma IP. El test de rate limiting usa un host
         // derivado con un límite bajo.
         Environment.SetEnvironmentVariable("RateLimiting__Auth__PermitLimit", "100000");
+
+        // Almacenamiento local en una carpeta temporal propia de esta ejecución; el CDN se simula en /media.
+        Environment.SetEnvironmentVariable("Storage__Local__RootPath", StorageRoot);
+        Environment.SetEnvironmentVariable("Storage__Public__BaseUrl", "https://localhost/media");
 
         await using (var db = CreateDbContext())
         {
@@ -109,6 +115,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         await base.DisposeAsync();
         await _redis.DisposeAsync();
         await _postgres.DisposeAsync();
+        if (Directory.Exists(StorageRoot))
+        {
+            Directory.Delete(StorageRoot, recursive: true);
+        }
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)

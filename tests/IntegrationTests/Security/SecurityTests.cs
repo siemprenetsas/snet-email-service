@@ -21,6 +21,9 @@ public sealed class SecurityTests(ApiFactory factory) : IntegrationTest(factory)
         string csp = response.Headers.GetValues("Content-Security-Policy").Single();
         csp.ShouldContain("frame-ancestors 'none'");
         csp.ShouldContain("script-src 'self'");
+
+        // Vista previa de plantillas: imágenes del CDN (https) y del almacén local; los scripts siguen cerrados.
+        csp.ShouldContain("img-src 'self' data: https: https://localhost;");
     }
 
     [Fact]

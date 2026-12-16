@@ -3,6 +3,7 @@ using Core.Infrastructure.Mcp;
 using Core.Modules.Identity.Mcp;
 using Core.Infrastructure.Messaging;
 using Core.Infrastructure.Persistence;
+using Core.Infrastructure.Storage;
 using Core.Modules.Audit;
 using Core.Modules.Identity;
 using Core.Modules.Tenants;
@@ -19,6 +20,7 @@ builder.AddPersistence();
 Core.Infrastructure.Caching.CacheExtensions.AddPlatformCache(builder);
 builder.AddMessaging(MessagingRole.Api);
 builder.AddApiSecurity();
+builder.AddStorage();
 builder.ConfigureIntegrationHost();
 builder.AddOAuth();
 builder.Services.AddPlatformMcp().WithTools<IdentityTools>();
@@ -45,6 +47,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapModules();
+app.MapLocalMedia();
 app.MapResourceMetadata();
 app.MapPlatformMcp();
 app.MapOpenApi("/public/openapi/{documentName:regex(^public$)}.json").AllowAnonymous();

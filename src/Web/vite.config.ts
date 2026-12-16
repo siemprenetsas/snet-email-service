@@ -25,7 +25,7 @@ export default defineConfig({
         changeOrigin: true,
         secure: false,
       },
-      '^/(connect|mcp|\\.well-known|public/openapi)(/|$)': {
+      '^/(connect|mcp|\\.well-known|public/openapi|media)(/|$)': {
         target: process.env.API_HTTPS || process.env.API_HTTP,
         changeOrigin: true,
         secure: false,

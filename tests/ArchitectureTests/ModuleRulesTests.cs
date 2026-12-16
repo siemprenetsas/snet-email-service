@@ -46,4 +46,18 @@ public sealed class ModuleRulesTests
             .Should().NotDependOnAny(Types().That().ResideInNamespaceOrBelow("Core.Modules"))
             .Because("la infraestructura es transversal y no contiene negocio")
             .Check(Loaded);
+
+    // El SDK de S3 solo se usa detrás de IFileStorage (ver skill `file-storage`).
+    [Fact]
+    public void S3Sdk_IsOnlyUsedByStorageInfrastructure()
+    {
+        var users = Loaded.Types
+            .Where(type => type.Dependencies.Any(d => d.Target.FullName.StartsWith("Amazon.S3", StringComparison.Ordinal)))
+            .Select(type => type.FullName)
+            .ToList();
+
+        users.ShouldContain(type => type.StartsWith("Core.Infrastructure.Storage.S3FileStorage", StringComparison.Ordinal));
+        users.Where(type => !type.StartsWith("Core.Infrastructure.Storage.", StringComparison.Ordinal))
+            .ShouldBeEmpty("solo Core.Infrastructure.Storage puede usar el SDK de S3");
+    }
 }
